@@ -57,7 +57,7 @@ export function ActionRadar({ displayName }: { displayName?: string }) {
           .order("created_at", { ascending: false }).limit(200),
         supabase.from("properties").select("id, title, status, price, address, city, description, area, rooms")
           .in("status", ["available", "active", "preparation"]),
-        supabase.from("property_media").select("property_id"),
+        supabase.rpc("dashboard_status_counts"),
         supabase.from("generated_documents").select("related_id").eq("related_type", "property"),
         supabase.from("appointments").select("id, title, starts_at, location, notes")
           .gte("starts_at", new Date().toISOString()).lte("starts_at", soon).order("starts_at"),
@@ -73,7 +73,7 @@ export function ActionRadar({ displayName }: { displayName?: string }) {
         disclosures: disclosures.data ?? [],
         leads: leads.data ?? [],
         properties: properties.data ?? [],
-        media: media.data ?? [],
+        media: ((((media.data ?? {}) as { media_property_ids?: string[] }).media_property_ids) ?? []).map((property_id) => ({ property_id })),
         exposeDocs: exposeDocs.data ?? [],
         appointments: appointments.data ?? [],
         reservations: reservations.data ?? [],
