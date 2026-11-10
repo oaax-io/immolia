@@ -9,7 +9,7 @@ const AUTO_AWAY_KEY = "presence:auto-away";
 
 /**
  * Echtzeit-Präsenz:
- * - Heartbeat alle 45s (presence_updated_at) — ohne Heartbeat gilt ein User als offline
+ * - Heartbeat alle 2 Min (presence_updated_at) — ohne Heartbeat gilt ein User als offline
  * - App-Start / Login: "away" oder "offline" wird auf "available" zurückgesetzt
  * - 10 Min Inaktivität: "available" -> "away" (automatisch markiert)
  * - Beim Schliessen des Tabs: "offline"
@@ -50,7 +50,11 @@ export function useAutoPresence() {
       return (data?.presence_status ?? "available") as string;
     };
 
+    let lastBeat = 0;
     const heartbeat = async () => {
+      // Höchstens alle 60 s schreiben, auch bei häufigem Tab-Wechsel
+      if (Date.now() - lastBeat < 60_000) return;
+      lastBeat = Date.now();
       await supabase
         .from("profiles")
         .update({ presence_updated_at: new Date().toISOString() })

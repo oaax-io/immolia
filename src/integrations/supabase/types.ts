@@ -7328,6 +7328,7 @@ export type Database = {
         Returns: Json
       }
       current_agency_id: { Args: never; Returns: string }
+      dashboard_status_counts: { Args: never; Returns: Json }
       financing_link_resolve: {
         Args: { _token: string }
         Returns: {

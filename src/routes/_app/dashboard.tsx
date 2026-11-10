@@ -167,14 +167,11 @@ function Dashboard() {
   const pipeline = useQuery({
     queryKey: ["dashboard", "pipeline"],
     queryFn: async () => {
-      const [leads, props] = await Promise.all([
-        supabase.from("leads").select("status"),
-        supabase.from("properties").select("status"),
-      ]);
-      const leadCounts: Record<string, number> = {};
-      (unwrap(leads).data ?? []).forEach((l: any) => { leadCounts[l.status] = (leadCounts[l.status] ?? 0) + 1; });
-      const propCounts: Record<string, number> = {};
-      (unwrap(props).data ?? []).forEach((p: any) => { propCounts[p.status] = (propCounts[p.status] ?? 0) + 1; });
+      const { data, error } = await supabase.rpc("dashboard_status_counts");
+      if (error) throw error;
+      const d = (data ?? {}) as { leads?: Record<string, number>; properties?: Record<string, number> };
+      const leadCounts: Record<string, number> = { ...(d.leads ?? {}) };
+      const propCounts: Record<string, number> = { ...(d.properties ?? {}) };
       return { leadCounts, propCounts };
     },
   });
@@ -183,11 +180,10 @@ function Dashboard() {
     queryKey: ["dashboard", "stats"],
     queryFn: async () => {
       const [clients, dossiers] = await Promise.all([
-        supabase.from("clients").select("status").eq("is_archived", false),
+        supabase.rpc("dashboard_status_counts"),
         supabase.from("financing_dossiers").select("dossier_status, quick_check_status, submitted_to_bank_at"),
       ]);
-      const clientCounts: Record<string, number> = {};
-      (clients.data ?? []).forEach((c: any) => { clientCounts[c.status] = (clientCounts[c.status] ?? 0) + 1; });
+      const clientCounts: Record<string, number> = { ...(((clients.data ?? {}) as { clients?: Record<string, number> }).clients ?? {}) };
       const dossierCounts: Record<string, number> = {};
       const qcCounts: Record<string, number> = { pass: 0, warn: 0, fail: 0, none: 0 };
       const qcMap: Record<string, "pass" | "warn" | "fail" | "none"> = {

@@ -124,3 +124,5 @@
 
 ## Objektarten
 - Typabhängiges Verhalten (Unterarten, Flächenfelder, Ausstattung, Rendite, Einheiten) nur aus src/lib/property-type-config.ts (PROPERTY_TYPE_CONFIG), von Assistent und Detailseite gemeinsam genutzt; Unterart in properties.sub_type; why: eine Quelle, neue Arten in einer Zeile ergänzbar.
+## Performance
+- Häufig gelesene Tenant-SELECT-Policies prüfen `agency_id = (SELECT current_agency_id())` (gleichwertig zu is_agency_member, aber einmal pro Abfrage statt pro Zeile); Dashboard-Zähler über die SECURITY-INVOKER-RPC dashboard_status_counts(); why: Tiny/Mini-Instanzen liefen bei Zeile-für-Zeile-Prüfungen in CPU-Überlast.
