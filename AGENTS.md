@@ -1,8 +1,11 @@
-# ASIMO / Immolia – Architekturregeln (Kurzfassung)
+# Immolia – Architekturregeln (Kurzfassung)
+
+Grundregel: Immolia ist das Produkt. ASIMO, OAASE usw. sind Tenants. Kein Code, keine UI und keine Default-Daten dürfen einen bestimmten Tenant voraussetzen (nie `if agency === X`, keine hardcodierte agency_id).
 
 Ausführliche, nach Phasen gegliederte Regeln: `src/AGENTS.md`. Dort nachlesen und neue Regeln ergänzen, bevor Datenbank- oder Modulcode geändert wird.
 
 Immer gültige Invarianten:
+- Migrationen: Ab 10.11.2026 ist `drizzle/migrations/` (angewendet über das Lovable-Migrationstool) massgeblich; `supabase/migrations/` ist eingefrorene Historie und wird nicht mehr ergänzt oder geändert; why: nur ein System schreibt Schemaänderungen, keine Doppelanwendung.
 - Plattform- und Tenantrolle sind strikt getrennt. Plattform-Admins lesen/schreiben Tenantdaten nur über `platform_*` SECURITY-DEFINER-RPCs mit genau einem Audit-Eintrag; nie direkte Tabellenschreibzugriffe aus dem Browser.
 - Genau eine aktive Firma pro Sitzung: `current_agency_id()`. Alle RLS-Helfer (`is_agency_member`, `has_agency_role`, `is_agency_owner_or_admin`) verlangen sie, `agency_is_active()` erzwingt den Firmenstatus zentral.
 - Tenant-UI rendert nur hinter dem fail-closed DomainAccessGate; Query-Keys werden zentral mit der bestätigten Firma präfixiert (`src/lib/tenant-session.ts`).

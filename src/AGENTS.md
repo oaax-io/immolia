@@ -1,4 +1,6 @@
-# ASIMO/Immolia – Architekturregeln (App-Code & Datenbank)
+# Immolia – Architekturregeln (App-Code & Datenbank)
+
+Grundregel: Immolia ist das Produkt. ASIMO, OAASE usw. sind Tenants. Kein Code, keine UI und keine Default-Daten dürfen einen bestimmten Tenant voraussetzen (nie `if agency === X`, keine hardcodierte agency_id).
 
 
 - Platform Admin Center (/platform) reads tenant metadata only via platform_* SECURITY DEFINER RPCs gated by is_platform_admin(); why: platform roles must never bypass tenant RLS or expose CRM data.
@@ -102,7 +104,7 @@
 - Zentrale Partnerstammdaten liegen in platform_partners und werden ausschliesslich ueber platform_*-Partner-RPCs (is_platform_admin, Audit) geschrieben; Tenants lesen nur is_active-Eintraege. Why: ein Katalog fuer alle Firmen, keine Browser-Schreibzugriffe.
 - Eigene Ansprechpartner liegen in agency_partner_contacts (agency_id per Trigger, Schreiben nur Inhaber/Admin der aktiven Firma); Module wie Finanzierung waehlen daraus vor, Freitext bleibt moeglich. Why: firmenspezifische Kontakte ohne Aufweichung der Tenant-Isolation.
 ## Core Consolidation 1
-- Portal-Webhook bestimmt den Tenant nur aus PORTAL_TARGET_AGENCY_ID (gültig + aktiv), sonst 503 vor jeder Mutation; nie Payload, nie hartcodierter Default; why: kein Tenant ist impliziter Default.
+- Portal-Webhook: Tenant-Bestimmung siehe Core Step 4 (eindeutige aktive property_portal_connections-Zeile, sonst 503 vor jeder Mutation); PORTAL_TARGET_AGENCY_ID ist nur optionale Gegenprüfung; nie Payload, nie hartcodierter Default; why: kein Tenant ist impliziter Default.
 - Dokumentvorlagen werden nie als Seiteneffekt beim Öffnen angelegt; neutrale Defaults nur aus IMMOLIA_SYSTEM_TEMPLATES (src/lib/template-catalog.ts) via Provisioning, ASIMO_TEMPLATES bleiben Tenantinhalte; why: keine ASIMO-Verträge in fremden Firmen.
 - Dokument-Layout ≠ Branding: Layout-Stil per Marker (`layout:compact`, Legacy-Alias `skin:asimo`), Farben/Logo/Name/Kontakt nur aus Tenant-Branding; why: jeder Tenant nutzt denselben Stil mit eigener Marke, alte Vorlagen bleiben gültig.
 - Mandate rendern nur aus einer aktiven Vorlage der aktiven Firma; ohne Vorlage wird Speichern blockiert (kein Code-Fallback); why: kein fremder Vertragstext in einer Firma.
@@ -115,7 +117,8 @@
 ## Property Portal Foundation (Core Step 4)
 - Portal-Anbindung = property_portal_connections (agency_id, provider_key, display_name, enabled, protocol, secret_ref); Secrets nur als Server-Env <secret_ref>_*; Browser liest nur eigene Firma, schreibt nie; why: Portal ist Core, ASIMO nur erste Verbindung.
 - Inbound-Webhook ermittelt Firma ausschliesslich aus der eindeutigen aktiven Verbindung zum verifizierten Secret-Satz (sonst 503); Outbound-Publish/Auto-Sync nur bei aktiver Verbindung der aktiven Firma; why: kein Cross-Tenant-Publishing, kein globaler Default.
-- Protokoll legacy_asimo_v1 behält Wire-Namen (x-asimo-key, x-asimo-signature, /api/public/asimo/properties) nur als Transport; why: externe Portalseite hängt davon ab.
+- Protokoll legacy_asimo_v1 behält Legacy-Wire-Namen nur als Transport: eingehend (Portal → Immolia, /api/public/portal-webhook) Header x-api-key (= PORTAL_TARGET_API_KEY) + x-asimo-signature (HMAC mit PORTAL_SIGNING_SECRET); ausgehend (Immolia → Portal, /api/public/asimo/properties) Header x-asimo-key (= PORTAL_INBOUND_API_KEY); why: externe Portalseite hängt davon ab, zwei Richtungen = zwei Header.
+- Bekannte Einschränkung: activeConnection() in portal.functions.ts nimmt die erste aktive Verbindung der Firma (limit 1); mehrere Portale pro Tenant brauchen später provider-spezifisches Publishing (noch nicht gebaut); why: heute genau eine Verbindung pro Firma.
 - Idempotenz: portal_event_log (provider_key, portal_event_id) eindeutig; keine automatische Lead-Zusammenführung; why: legitime Anfragen nie verlieren.
 
 ## Selbstauskunft (Core Step 5)
@@ -125,4 +128,5 @@
 ## Objektarten
 - Typabhängiges Verhalten (Unterarten, Flächenfelder, Ausstattung, Rendite, Einheiten) nur aus src/lib/property-type-config.ts (PROPERTY_TYPE_CONFIG), von Assistent und Detailseite gemeinsam genutzt; Unterart in properties.sub_type; why: eine Quelle, neue Arten in einer Zeile ergänzbar.
 ## Performance
+- Migrationen ab 10.11.2026 nur in drizzle/migrations/ (Lovable-Migrationstool); supabase/migrations/ ist eingefrorene Historie; why: ein massgebliches System.
 - Häufig gelesene Tenant-SELECT-Policies prüfen `agency_id = (SELECT current_agency_id())` (gleichwertig zu is_agency_member, aber einmal pro Abfrage statt pro Zeile); Dashboard-Zähler über die SECURITY-INVOKER-RPC dashboard_status_counts(); why: Tiny/Mini-Instanzen liefen bei Zeile-für-Zeile-Prüfungen in CPU-Überlast.
