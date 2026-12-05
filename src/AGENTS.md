@@ -130,3 +130,4 @@ Grundregel: Immolia ist das Produkt. ASIMO, OAASE usw. sind Tenants. Kein Code, 
 ## Performance
 - Migrationen ab 10.11.2026 nur in drizzle/migrations/ (Lovable-Migrationstool); supabase/migrations/ ist eingefrorene Historie; why: ein massgebliches System.
 - Häufig gelesene Tenant-SELECT-Policies prüfen `agency_id = (SELECT current_agency_id())` (gleichwertig zu is_agency_member, aber einmal pro Abfrage statt pro Zeile); Dashboard-Zähler über die SECURITY-INVOKER-RPC dashboard_status_counts(); why: Tiny/Mini-Instanzen liefen bei Zeile-für-Zeile-Prüfungen in CPU-Überlast.
+- UI-Sprache in localStorage nur über LANG_STORAGE_KEY ("immolia.lang", src/lib/lang-storage.ts); alter Schlüssel asimo.lang wird einmalig übernommen; why: ein Schlüssel, niemand verliert seine Sprache.

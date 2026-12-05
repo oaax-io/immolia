@@ -661,7 +661,7 @@ export function ClientSelfDisclosureWizard({
       ]);
 
       // 3) Eigene Selbstauskunft für Mitantragsteller anlegen.
-      // Haushalts-Einnahmen/-Ausgaben werden in der ASIMO-PDF oft nur einmal
+      // Haushalts-Einnahmen/-Ausgaben werden in älteren Selbstauskunft-PDFs oft nur einmal
       // erfasst – als Fallback übernehmen wir sie aus dem Hauptantragsteller.
       const coRaw: DisclosureRow = {};
       // Personendaten + ggf. eigene Beruf-/Finanzdaten aus MI-Block
@@ -748,8 +748,8 @@ export function ClientSelfDisclosureWizard({
                         Bestehende Selbstauskunft hochladen
                       </h4>
                       <p className="mt-0.5 text-sm text-muted-foreground">
-                        ASIMO-PDF hochladen – die KI erkennt Felder und befüllt
-                        das Formular automatisch. Checkliste wird ignoriert.
+                        Selbstauskunft-PDF hochladen – die KI erkennt Felder und befüllt
+                        das Formular automatisch (auch ältere Selbstauskunft-Formulare werden erkannt). Checkliste wird ignoriert.
                       </p>
                       <div className="mt-3 flex items-center gap-2">
                         <input

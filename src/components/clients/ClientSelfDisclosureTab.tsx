@@ -110,7 +110,7 @@ export function ClientSelfDisclosureTab({ clientId }: Props) {
               </h3>
               <p className="mt-1 max-w-md text-sm text-muted-foreground">
                 Erfasse die Selbstauskunft Schritt für Schritt – oder lade ein
-                bestehendes ASIMO-PDF hoch und lass die Felder automatisch erkennen.
+                bestehendes Selbstauskunft-PDF hoch und lass die Felder automatisch erkennen.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

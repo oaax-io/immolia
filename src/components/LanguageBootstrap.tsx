@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { storeLang } from "@/lib/lang-storage";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,7 +27,7 @@ export function LanguageBootstrap() {
     const lng = data?.language as SupportedLanguage | undefined;
     if (lng && SUPPORTED_LANGUAGES.includes(lng) && i18n.language !== lng) {
       i18n.changeLanguage(lng);
-      try { localStorage.setItem("asimo.lang", lng); } catch {}
+      storeLang(lng);
     }
   }, [data?.language, i18n]);
 

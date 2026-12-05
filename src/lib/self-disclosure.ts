@@ -1,4 +1,4 @@
-// Reine Berechnungs- und Bewertungslogik für die ASIMO-Selbstauskunft.
+// Reine Berechnungs- und Bewertungslogik für die Immolia-Selbstauskunft.
 // Wird vom Detailseiten-Tab und (später) vom Wizard verwendet.
 
 export type BenchmarkStatus = "strong" | "solid" | "tight" | "critical";

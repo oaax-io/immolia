@@ -1,6 +1,6 @@
-# ASIMOS – Immobilienmakler-Software
+# Immolia – Immobilien-CRM (SaaS)
 
-**ASIMOS** ist eine moderne, webbasierte All-in-One-Software für Immobilienmakler, gebaut mit [TanStack Start](https://tanstack.com/start) (React 19 + Vite) und angebunden an Lovable Cloud (Supabase). Die App ist für den Schweizer Markt optimiert und deckt das komplette Makler-Geschäft ab – von der Kundengewinnung bis zur Objektübergabe.
+**Immolia** ist eine moderne, webbasierte All-in-One-Software für Immobilienmakler, gebaut mit [TanStack Start](https://tanstack.com/start) (React 19 + Vite) und angebunden an Lovable Cloud (Supabase). Die App ist für den Schweizer Markt optimiert und deckt das komplette Makler-Geschäft ab – von der Kundengewinnung bis zur Objektübergabe.
 
 ---
 

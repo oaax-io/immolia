@@ -120,7 +120,7 @@ Schreibe 80–130 Wörter in zwei kurzen Absätzen. Beschreibe nur plausible all
     const response = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Lovable-API-Key": apiKey },
-      body: JSON.stringify({ model: "openai/gpt-5-mini", input: prompt, store: false }),
+      body: JSON.stringify({ model: "openai/gpt-5.6-terra", input: prompt, store: false }),
     });
     if (!response.ok) throw new Error(response.status === 429 ? "KI-Limit erreicht – bitte später erneut versuchen." : `KI-Fehler (${response.status}).`);
     const json = await response.json() as { output?: Array<{ content?: Array<{ type?: string; text?: string }> }>; output_text?: string };

@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { storeLang } from "@/lib/lang-storage";
 import { Globe, Check } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -21,7 +22,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
 
   const change = async (lng: SupportedLanguage) => {
     await i18n.changeLanguage(lng);
-    try { localStorage.setItem("asimo.lang", lng); } catch {}
+    storeLang(lng);
     // Update the cached profile language so LanguageBootstrap does not revert it
     if (user?.id) {
       qc.setQueryData(["profile-language", user.id], { language: lng });
