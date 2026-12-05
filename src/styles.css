@@ -54,12 +54,12 @@
 :root {
   --radius: 0.875rem;
 
-  /* White-Label: zur Laufzeit vom TenantBrandingProvider gesetzt; Fallback = neutrales Immolia */
-  --tenant-primary: #334155;
-  --tenant-secondary: #64748b;
-  --tenant-accent: #0ea5e9;
+  /* White-Label: zur Laufzeit vom TenantBrandingProvider gesetzt; Fallback = Immolia-Produktmarke */
+  --tenant-primary: #304C42;
+  --tenant-secondary: #5E7A70;
+  --tenant-accent: #C1F5C6;
 
-  /* Brand: warmes Gold (#CE9659) primär, Anthrazit (#434242) sekundär */
+  /* Immolia: Deep Forest Green primär, Mint Green als Akzent (nie als Text auf Weiss) */
   --background: oklch(0.99 0.003 60);
   --foreground: oklch(0.22 0.005 30);
 

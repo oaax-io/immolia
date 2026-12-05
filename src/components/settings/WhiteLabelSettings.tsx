@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsMasterDataAdmin } from "@/hooks/useIsMasterDataAdmin";
-import { useTenantBranding } from "@/lib/tenant-branding";
+import { PLATFORM_BRANDING, useTenantBranding } from "@/lib/tenant-branding";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -165,9 +165,9 @@ export function WhiteLabelSettings() {
     </div>
   );
 
-  const p = form.app_primary_color || "#334155";
-  const s = form.app_secondary_color || "#64748b";
-  const a = form.app_accent_color || "#0ea5e9";
+  const p = form.app_primary_color || PLATFORM_BRANDING.primaryColor;
+  const s = form.app_secondary_color || PLATFORM_BRANDING.secondaryColor;
+  const a = form.app_accent_color || PLATFORM_BRANDING.accentColor;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">

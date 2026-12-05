@@ -37,9 +37,12 @@ export function PlatformLayout() {
   return (
     <div className="flex min-h-screen w-full bg-muted/30">
       <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r bg-background">
-        <div className="flex h-16 flex-col justify-center border-b px-5">
-          <span className="font-display text-base font-semibold">Immolia</span>
-          <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Platform Admin</span>
+        <div className="flex h-16 items-center gap-3 border-b px-5">
+          <span aria-hidden className="flex size-9 items-center justify-center rounded-xl bg-tenant-accent font-display text-xl font-bold text-tenant-primary">i</span>
+          <div className="flex flex-col justify-center">
+            <span className="font-display text-base font-semibold text-tenant-primary">Immolia</span>
+            <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Platform Admin</span>
+          </div>
         </div>
         <nav className="flex-1 space-y-4 overflow-y-auto p-3">
           {NAV.map((g, i) => (

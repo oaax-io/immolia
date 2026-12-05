@@ -283,7 +283,7 @@ function ColorPicker({ value, onChange }: { value: string; onChange: (v: string)
       <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="#324642"
+        placeholder="#304C42"
         className="font-mono text-sm"
       />
     </div>

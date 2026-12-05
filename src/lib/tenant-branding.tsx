@@ -12,12 +12,13 @@ import { useAuth } from "@/lib/auth";
 import { useTenantConfig, TENANT_CONFIG_QUERY_KEY, type TenantCompany, type TenantBranding } from "@/lib/tenant-config";
 import { useConfirmedAgencyId } from "@/lib/tenant-session";
 
-/** Neutraler Plattform-Fallback (kein Tenant-Kontext). Keine ASIMO-Werte. */
+/** Immolia-Produktmarke, ausschliesslich als Fallback ohne Tenant-Branding. */
 export const PLATFORM_BRANDING = {
   productName: "Immolia",
-  primaryColor: "#334155",
-  secondaryColor: "#64748b",
-  accentColor: "#0ea5e9",
+  claim: "Intelligent Real Estate Management",
+  primaryColor: "#304C42",
+  secondaryColor: "#5E7A70",
+  accentColor: "#C1F5C6",
   faviconUrl: "/favicon.png",
 } as const;
 

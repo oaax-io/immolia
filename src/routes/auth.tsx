@@ -12,8 +12,15 @@ import bgNewbuild from "@/assets/login-bg-newbuild.jpg";
 import { resolvePublicDomainBranding, type PublicDomainBranding } from "@/lib/public-domain-branding.functions";
 import { useDomainAccess, NoAccessMessage } from "@/components/DomainAccessGate";
 import { readPendingInvite } from "@/lib/invitations";
+import { readableTextColor } from "@/lib/color-contrast";
 
-const IMMOLIA = { name: "Immolia", primary: "#334155", favicon: "/favicon.png" };
+const IMMOLIA = {
+  name: "Immolia",
+  claim: "Intelligent Real Estate Management",
+  primary: "#304C42",
+  accent: "#C1F5C6",
+  favicon: "/favicon.png",
+};
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -65,7 +72,7 @@ function AuthPage() {
   const { branding } = Route.useLoaderData();
   const brandName = branding?.company_name || IMMOLIA.name;
   const brandPrimary = branding?.primary_color || IMMOLIA.primary;
-  const brandAccent = branding?.accent_color || branding?.secondary_color || null;
+  const brandAccent = branding?.accent_color || branding?.secondary_color || IMMOLIA.accent;
   const brandLogo = branding?.logo_alt_url || branding?.logo_url || null;
   const access = useDomainAccess(!!branding && !authLoading);
   const blocked = !!branding && access.data?.allowed === false;
@@ -134,7 +141,7 @@ function AuthPage() {
   if (blocked) return <NoAccessMessage />;
 
   const cardStyle = { backgroundColor: `color-mix(in srgb, ${brandPrimary} 82%, transparent)`, borderColor: `color-mix(in srgb, ${brandPrimary} 45%, transparent)` };
-  const buttonStyle = brandAccent ? { backgroundColor: brandAccent, color: "#fff" } : undefined;
+  const buttonStyle = { backgroundColor: brandAccent, color: readableTextColor(brandAccent) };
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-black p-6 overflow-hidden">
@@ -161,6 +168,7 @@ function AuthPage() {
             <span className="font-display text-3xl font-bold tracking-tight">{brandName}</span>
           )}
         </div>
+        {!branding && <p className="-mt-5 mb-6 text-center text-sm text-white/80">{IMMOLIA.claim}</p>}
         {(branding?.login_title || branding?.login_subtitle) && (
           <div className="-mt-4 mb-6 text-center">
             {branding?.login_title && <h1 className="font-display text-xl font-semibold">{branding.login_title}</h1>}

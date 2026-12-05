@@ -43,7 +43,7 @@ function BankPackageDownloadPage() {
   });
 
   const companyName = data?.company_name ?? "Dokumentenfreigabe";
-  const primary = data?.primary_color ?? "#324642";
+  const primary = data?.primary_color ?? "#304C42";
   const logoUrl = data?.logo_url ?? "";
 
   if (isLoading) {
@@ -208,7 +208,7 @@ function BankPackageDownloadPage() {
 
 function Shell({
   children,
-  primary = "#324642",
+  primary = "#304C42",
   companyName = "",
   logoUrl = "",
 }: {
