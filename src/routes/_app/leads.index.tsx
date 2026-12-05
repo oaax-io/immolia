@@ -32,6 +32,7 @@ import { useTranslation } from "react-i18next";
 import { deleteToTrash } from "@/lib/trash";
 import { usePersistedState } from "@/hooks/usePersistedState";
 import { FilterMultiSelect } from "@/components/filters/FilterMultiSelect";
+import { validateLeadRequiredFields, type LeadRequiredField } from "@/lib/lead-form";
 
 export const Route = createFileRoute("/_app/leads/")({ component: LeadsPage });
 
@@ -48,6 +49,7 @@ function LeadsPage() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ full_name: "", email: "", phone: "", source: "", notes: "", assigned_to: "" });
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<LeadRequiredField, string>>>({});
   const [importSourceOpen, setImportSourceOpen] = useState(false);
   const [importWizardVariant, setImportWizardVariant] = useState<"csv" | "casaone" | null>(null);
 
@@ -177,9 +179,27 @@ function LeadsPage() {
       toast.success(t("leads.toast.created"));
       qc.invalidateQueries({ queryKey: ["leads"] });
       setForm({ full_name: "", email: "", phone: "", source: "", notes: "", assigned_to: "" });
+      setFieldErrors({});
+      setOpen(false);
     },
     onError: (e: unknown) => toast.error(getBackendErrorMessage(e)),
   });
+
+  const clearFieldError = (field: LeadRequiredField) => {
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const submitNewLead = () => {
+    const errors = validateLeadRequiredFields(form);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+    create.mutate();
+  };
 
   const updateStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: LeadStatus }) => {
@@ -275,15 +295,27 @@ function LeadsPage() {
             <Upload className="mr-1 h-4 w-4" />
             {t("leads.import")}
           </Button>
-          <Dialog open={open} onOpenChange={setOpen}>
+          <Dialog open={open} onOpenChange={(nextOpen) => { setOpen(nextOpen); if (!nextOpen) setFieldErrors({}); }}>
             <DialogTrigger asChild><Button><Plus className="mr-1 h-4 w-4" />{t("leads.new")}</Button></DialogTrigger>
             <DialogContent>
               <DialogHeader><DialogTitle>{t("leads.new")}</DialogTitle></DialogHeader>
               <div className="space-y-3">
-                <div><Label>{t("leads.form.nameRequired")}</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
+                <div>
+                  <Label htmlFor="new-lead-name">{t("leads.form.nameRequired")}</Label>
+                  <Input id="new-lead-name" value={form.full_name} aria-invalid={!!fieldErrors.full_name} aria-describedby={fieldErrors.full_name ? "new-lead-name-error" : undefined} onChange={(e) => { setForm({ ...form, full_name: e.target.value }); clearFieldError("full_name"); }} />
+                  {fieldErrors.full_name && <p id="new-lead-name-error" role="alert" className="mt-1 text-sm text-destructive">{t(fieldErrors.full_name)}</p>}
+                </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div><Label>{t("leads.form.emailRequired")}</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-                  <div><Label>{t("leads.form.phoneRequired")}</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+                  <div>
+                    <Label htmlFor="new-lead-email">{t("leads.form.emailRequired")}</Label>
+                    <Input id="new-lead-email" type="email" value={form.email} aria-invalid={!!fieldErrors.email} aria-describedby={fieldErrors.email ? "new-lead-email-error" : undefined} onChange={(e) => { setForm({ ...form, email: e.target.value }); clearFieldError("email"); }} />
+                    {fieldErrors.email && <p id="new-lead-email-error" role="alert" className="mt-1 text-sm text-destructive">{t(fieldErrors.email)}</p>}
+                  </div>
+                  <div>
+                    <Label htmlFor="new-lead-phone">{t("leads.form.phoneRequired")}</Label>
+                    <Input id="new-lead-phone" value={form.phone} aria-invalid={!!fieldErrors.phone} aria-describedby={fieldErrors.phone ? "new-lead-phone-error" : undefined} onChange={(e) => { setForm({ ...form, phone: e.target.value }); clearFieldError("phone"); }} />
+                    {fieldErrors.phone && <p id="new-lead-phone-error" role="alert" className="mt-1 text-sm text-destructive">{t(fieldErrors.phone)}</p>}
+                  </div>
                 </div>
                 <div>
                   <Label>{t("leads.form.source")}</Label>
@@ -309,7 +341,7 @@ function LeadsPage() {
               </div>
               <DialogFooter className="gap-2">
                 <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
-                <Button onClick={() => create.mutate()} disabled={!form.full_name.trim() || !form.email.trim() || !form.phone.trim() || create.isPending}>
+                <Button onClick={submitNewLead} disabled={create.isPending}>
                   {create.isPending ? t("common.saving") : t("common.save")}
                 </Button>
               </DialogFooter>

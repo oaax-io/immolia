@@ -1,5 +1,11 @@
 # Immolia Roadmap (intern)
 
+## Aktueller Auftrag
+- [x] Lead-Dialog schliesst nach erfolgreichem Speichern; Pflichtfeldfehler erscheinen am Feld.
+- [x] Gleichen Fehler bei Kunde, Aufgabe und Termin geprüft; keine Änderung nötig.
+- [x] Testfirma und ausschliesslich ihr Testkonto vollständig entfernt.
+- [x] Firmen-, CRM- und Storage-Kontrollen durchgeführt; Build-Status geprüft.
+
 ## Aktueller Kalenderwunsch
 - [x] Klick auf Immolia-Termin zeigt Details; Absagen, Verschieben und Bearbeiten sind getrennte Aktionen.
 
