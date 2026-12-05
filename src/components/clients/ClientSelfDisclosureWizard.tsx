@@ -643,7 +643,7 @@ export function ClientSelfDisclosureWizard({
           entity_type: "person",
           owner_id: ownerId,
           assigned_to: assignedTo,
-          agency_id: mainClient?.agency_id ?? null,
+          agency_id: mainClient?.agency_id ?? undefined,
         })
         .select("id")
         .single();

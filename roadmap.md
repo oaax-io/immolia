@@ -32,6 +32,12 @@ Einzige interne Roadmap. Die Liste unter Dokumentation → Roadmap in der App is
 - [x] 5.8E Reservation Recovery & Cleanup (automatisch alle 15 Min)
 - [x] 5.9 Commercial/Billing Security Audit (Commercial V1 abgeschlossen)
 
+## Core Consolidation & Final Gate
+- [x] Core Consolidation 1–5 (Portal fail-closed, neutrales Branding, generische Tenant-Anlage, Portal-Connections, Selbstauskunft Core)
+- [x] Final Gate Paket 1 (Portal-Diagnose, Architekturregeln, Migrationssystem)
+- [x] Final Gate Paket 2 (Produktname Immolia, Sprachschlüssel, KI-Modell)
+- [x] Final Gate Paket 3 (agency_id NOT NULL, Storage, neue Firma E2E, Cross-Tenant-Matrix, Security)
+
 ## Phase 6 – Platform Product Control (noch nicht umsetzen)
 - [ ] 6.1 Platform Feature Flags
 - [ ] 6.2 Release & Version Management
