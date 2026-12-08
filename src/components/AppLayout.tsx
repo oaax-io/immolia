@@ -99,12 +99,20 @@ function AppSidebar() {
             iconLogo ? (
               <img src={iconLogo} alt={brand.companyName} className="h-7 w-7 shrink-0 object-contain" />
             ) : (
+              brand.hasTenantContext ? (
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">{brand.companyName.charAt(0)}</span>
+            ) : (
               <ImmoliaLogo variant="symbol" tone="dark" className="h-7 w-auto shrink-0" />
+            )
             )
           ) : fullLogo ? (
             <img src={fullLogo} alt={brand.companyName} className="h-6 w-auto" />
           ) : (
+            brand.hasTenantContext ? (
+            <span className="font-display text-base font-semibold text-sidebar-foreground">{brand.companyName}</span>
+          ) : (
             <ImmoliaLogo variant="horizontal" tone="dark" className="h-6 w-auto" />
+          )
           )}
         </Link>
       </SidebarHeader>

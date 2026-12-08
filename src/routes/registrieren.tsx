@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ImmoliaLogo } from "@/components/brand/ImmoliaLogo";
+import { useTenantBranding } from "@/lib/tenant-branding";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -67,6 +68,7 @@ function RegisterPage() {
     } finally { setBusy(false); }
   };
 
+  const brand = useTenantBranding();
   const field = (k: keyof typeof form, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div>
       <Label htmlFor={`reg-${k}`} className="text-white">{label}</Label>
@@ -82,7 +84,7 @@ function RegisterPage() {
       <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 30%, rgba(0,0,0,0.45) 100%)" }} aria-hidden />
       <div className="relative z-10 w-full max-w-lg rounded-3xl border p-8 text-white shadow-2xl backdrop-blur-md"
         style={{ backgroundColor: `color-mix(in srgb, ${PRIMARY} 86%, transparent)`, borderColor: `color-mix(in srgb, ${PRIMARY} 45%, transparent)` }}>
-        <div className="mb-4 flex justify-center"><ImmoliaLogo variant="stacked" tone="dark" className="h-24 w-auto" /></div>
+        <div className="mb-4 flex justify-center">{brand.hasTenantContext ? <span className="font-display text-3xl font-bold tracking-tight">{brand.companyName}</span> : <ImmoliaLogo variant="stacked" tone="dark" className="h-24 w-auto" />}</div>
         <p className="mb-6 text-center text-sm text-white/80">14 Tage kostenlos testen – ohne Kreditkarte</p>
 
         {done ? (
