@@ -634,8 +634,8 @@ function disclosureCompareTable(main: Applicant, co?: Applicant | null): string 
 export function buildBankPackageHtml(input: BankPackageInput): string {
   const locale: PackageLocale = input.locale ?? "de";
   const brand = input.brand ?? {};
-  const primary = (brand.primary_color || "#304C42").trim();
-  const secondary = (brand.secondary_color || "#5E7A70").trim();
+  const primary = (brand.primary_color || "#062E28").trim();
+  const secondary = (brand.secondary_color || "#5A726C").trim();
   const fontFamily = (
     brand.font_family || `-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`
   ).trim();

@@ -55,11 +55,11 @@
   --radius: 0.875rem;
 
   /* White-Label: zur Laufzeit vom TenantBrandingProvider gesetzt; Fallback = Immolia-Produktmarke */
-  --tenant-primary: #304C42;
-  --tenant-secondary: #5E7A70;
-  --tenant-accent: #C1F5C6;
+  --tenant-primary: #062E28;
+  --tenant-secondary: #5A726C;
+  --tenant-accent: #7AF5AE;
 
-  /* Immolia: Deep Forest Green primär, Mint Green als Akzent (nie als Text auf Weiss) */
+  /* Immolia v3: Owl Night #062E28 primär, Mint #7AF5AE Akzent auf dunkel, Mint Deep #13804E Akzent/Links auf hell, Paper #F3F7F5, Slate #5A726C (Mint nie als Text auf Weiss) */
   --background: oklch(0.99 0.003 60);
   --foreground: oklch(0.22 0.005 30);
 

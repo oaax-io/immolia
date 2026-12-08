@@ -201,8 +201,8 @@ export function buildReportHtml(input: ReportInput, recs: Recommendation[]): str
 
   const today = new Date().toLocaleDateString("de-CH");
   const brand = input.brand ?? {};
-  const primary = (brand.primary_color || "#304C42").trim();
-  const secondary = (brand.secondary_color || "#5E7A70").trim();
+  const primary = (brand.primary_color || "#062E28").trim();
+  const secondary = (brand.secondary_color || "#5A726C").trim();
   const fontFamily = (brand.font_family || `-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`).trim();
   const companyName = (brand.company_name || "").trim();
   const companyAddress = brand.company_address ?? "";

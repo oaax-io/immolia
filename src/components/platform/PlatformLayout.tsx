@@ -1,4 +1,5 @@
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import { ImmoliaLogo } from "@/components/brand/ImmoliaLogo";
 import {
   LayoutDashboard, Building2, Users, Globe, Blocks, Activity, ShieldCheck, Settings, LogOut, ArrowLeft, CreditCard,
   MessageSquare, Handshake,
@@ -38,9 +39,8 @@ export function PlatformLayout() {
     <div className="flex min-h-screen w-full bg-muted/30">
       <aside className="sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r bg-background">
         <div className="flex h-16 items-center gap-3 border-b px-5">
-          <span aria-hidden className="flex size-9 items-center justify-center rounded-xl bg-tenant-accent font-display text-xl font-bold text-tenant-primary">i</span>
-          <div className="flex flex-col justify-center">
-            <span className="font-display text-base font-semibold text-tenant-primary">Immolia</span>
+          <div className="flex flex-col justify-center gap-1">
+            <ImmoliaLogo variant="horizontal" tone="light" className="h-6 w-auto" />
             <span className="text-[11px] uppercase tracking-wider text-muted-foreground">Platform Admin</span>
           </div>
         </div>

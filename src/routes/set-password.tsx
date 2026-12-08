@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { PlatformLogoFallback } from "@/components/brand/PlatformLogoFallback";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,7 @@ function SetPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-soft p-4">
       <Card className="w-full max-w-md">
         <CardContent className="space-y-4 p-6">
+          <PlatformLogoFallback className="h-7 w-auto" />
           <div>
             <h1 className="text-xl font-semibold">Passwort festlegen</h1>
             <p className="mt-1 text-sm text-muted-foreground">

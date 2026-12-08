@@ -20,7 +20,7 @@ export function TrialBanner() {
   if (!q.data?.trial_end) return null;
   const days = trialDaysLeft(q.data.trial_end, new Date());
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-sm" style={{ backgroundColor: "#C1F5C6", color: "#304C42" }}>
+    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-sm" style={{ backgroundColor: "#7AF5AE", color: "#062E28" }}>
       <span className="font-medium">{days > 0 ? `Noch ${days} ${days === 1 ? "Tag" : "Tage"} Test` : "Ihre Testphase ist abgelaufen"}</span>
       <Link to="/settings/billing" className="font-semibold underline">Plan wählen</Link>
     </div>

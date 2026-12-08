@@ -130,8 +130,9 @@ Grundregel: Immolia ist das Produkt. ASIMO, OAASE usw. sind Tenants. Kein Code, 
 ## Objektarten
 - Typabhängiges Verhalten (Unterarten, Flächenfelder, Ausstattung, Rendite, Einheiten) nur aus src/lib/property-type-config.ts (PROPERTY_TYPE_CONFIG), von Assistent und Detailseite gemeinsam genutzt; Unterart in properties.sub_type; why: eine Quelle, neue Arten in einer Zeile ergänzbar.
 ## Produkt-Branding
-- Produktmarke Immolia = #304C42 / #C1F5C6, nur als Fallback ohne Tenant-Branding; Tenant-Farben kommen ausschliesslich aus brand_settings; why: einheitliche Produktidentität ohne Eingriff in das White Label der Firmen.
-- Mint Green #C1F5C6 nie als Textfarbe auf Weiss einsetzen; Text auf Mint verwendet Deep Forest Green #304C42; why: WCAG-AA-Kontrast.
+- Produktmarke Immolia v3 = Owl Night #062E28 / Mint #7AF5AE (auf dunkel), Mint Deep #13804E (auf hell), nur als Fallback ohne Tenant-Branding; Tenant-Farben kommen ausschliesslich aus brand_settings; why: einheitliche Produktidentität ohne Eingriff in das White Label der Firmen.
+- Mint #7AF5AE nie als Textfarbe auf Weiss einsetzen; Text auf Mint verwendet Owl Night #062E28; why: WCAG-AA-Kontrast.
+- Immolia-Logo nur über src/components/brand/ImmoliaLogo.tsx (PlatformLogoFallback ohne Tenant-Kontext), nie als Text nachsetzen, nie umfärben, immer h-… w-auto; Tenant-Logos (logoUrl/faviconUrl) haben immer Vorrang; why: Produktmarke ohne Eingriff ins White Label.
 ## Performance
 - Migrationen ab 10.11.2026 nur in drizzle/migrations/ (Lovable-Migrationstool); supabase/migrations/ ist eingefrorene Historie; why: ein massgebliches System.
 - Häufig gelesene Tenant-SELECT-Policies prüfen `agency_id = (SELECT current_agency_id())` (gleichwertig zu is_agency_member, aber einmal pro Abfrage statt pro Zeile); Dashboard-Zähler über die SECURITY-INVOKER-RPC dashboard_status_counts(); why: Tiny/Mini-Instanzen liefen bei Zeile-für-Zeile-Prüfungen in CPU-Überlast.

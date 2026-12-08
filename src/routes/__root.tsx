@@ -1,4 +1,5 @@
 import { Outlet, createRootRoute, HeadContent, Scripts, Link, useRouterState } from "@tanstack/react-router";
+import { PlatformLogoFallback } from "@/components/brand/PlatformLogoFallback";
 import { useState } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import appCss from "../styles.css?url";
@@ -24,6 +25,7 @@ function NotFound() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-soft px-4">
       <div className="max-w-md text-center">
+        <PlatformLogoFallback className="mx-auto mb-6 h-8 w-auto" />
         <div className="text-7xl font-bold text-gradient-brand">404</div>
         <h2 className="mt-4 text-xl font-semibold">Seite nicht gefunden</h2>
         <p className="mt-2 text-sm text-muted-foreground">Die gesuchte Seite existiert nicht.</p>
@@ -42,11 +44,12 @@ export const Route = createRootRoute({
   head: ({ loaderData, matches }) => {
     // Platform Admin Center: immer Immolia, nie Domain-Branding.
     const isPlatform = matches.some((m) => /^\/platform(\/|$)/.test(String(m.routeId)));
-    const favicon = (!isPlatform && loaderData?.branding?.favicon_url) || "/favicon.png";
+    const favicon = (!isPlatform && loaderData?.branding?.favicon_url) || "/favicon.svg";
     return {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#062E28" },
       { title: "Immolia" },
       { name: "description", content: "Leads, Kunden, Immobilien, Finanzierung, Matching, Termine und Exposés in einem modernen, benutzerfreundlichen CRM." },
       { property: "og:title", content: "Immolia" },
@@ -60,7 +63,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: favicon },
+      { rel: "icon", href: favicon, ...(favicon === "/favicon.svg" ? { type: "image/svg+xml" } : {}) },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" },

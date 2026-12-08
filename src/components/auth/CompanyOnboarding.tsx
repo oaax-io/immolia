@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { ImmoliaLogo } from "@/components/brand/ImmoliaLogo";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -66,10 +67,11 @@ export function CompanyOnboarding() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-6" style={{ backgroundColor: "#304C42" }}>
+    <div className="flex min-h-screen items-center justify-center p-6" style={{ backgroundColor: "#062E28" }}>
       <form onSubmit={onSubmit} noValidate className="w-full max-w-lg rounded-3xl bg-white p-8 shadow-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#5E7A70]">Schritt 2 von 2</p>
-        <h1 className="mt-1 font-display text-2xl font-bold text-[#304C42]">Ihre Firma</h1>
+        <ImmoliaLogo variant="horizontal" tone="light" className="mb-5 h-8 w-auto" />
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#5A726C]">Schritt 2 von 2</p>
+        <h1 className="mt-1 font-display text-2xl font-bold text-[#062E28]">Ihre Firma</h1>
         <p className="mt-1 text-sm text-muted-foreground">Wir legen Ihre eigene, leere Firma an. Der Test läuft 14 Tage, ohne Kreditkarte.</p>
         <div className="mt-6 space-y-4">
           <div>
@@ -86,10 +88,10 @@ export function CompanyOnboarding() {
               <Input id="ob-slug" value={slug} onChange={(e) => { setSlugTouched(true); setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")); }} />
               <span className="shrink-0 text-sm text-muted-foreground">.immolia.ch</span>
             </div>
-            {slugStatus && <p className={`mt-1 text-xs font-medium ${slugStatus === "available" ? "text-[#304C42]" : "text-destructive"}`}>{SLUG_TEXT[slugStatus]}</p>}
+            {slugStatus && <p className={`mt-1 text-xs font-medium ${slugStatus === "available" ? "text-[#062E28]" : "text-destructive"}`}>{SLUG_TEXT[slugStatus]}</p>}
           </div>
           {error && <p role="alert" className="rounded-md bg-destructive/10 p-2 text-sm text-destructive">{error}</p>}
-          <Button type="submit" size="lg" disabled={busy} className="w-full" style={{ backgroundColor: "#304C42", color: "#FFFFFF" }}>
+          <Button type="submit" size="lg" disabled={busy} className="w-full" style={{ backgroundColor: "#062E28", color: "#FFFFFF" }}>
             {busy ? "Firma wird angelegt …" : "Firma anlegen und starten"}
           </Button>
           <button type="button" onClick={async () => { await qc.cancelQueries(); qc.clear(); await signOut(); navigate({ to: "/auth", search: { mode: "signin" }, replace: true }); }}

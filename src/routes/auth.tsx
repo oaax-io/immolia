@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ImmoliaLogo } from "@/components/brand/ImmoliaLogo";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,9 +20,9 @@ import { SocialSignInButtons } from "@/components/auth/SocialSignInButtons";
 const IMMOLIA = {
   name: "Immolia",
   claim: "Intelligent Real Estate Management",
-  primary: "#304C42",
-  accent: "#C1F5C6",
-  favicon: "/favicon.png",
+  primary: "#062E28",
+  accent: "#7AF5AE",
+  favicon: "/favicon.svg",
 };
 
 export const Route = createFileRoute("/auth")({
@@ -167,7 +168,7 @@ function AuthPage() {
           {brandLogo ? (
             <img src={brandLogo} alt={brandName} className="h-14 max-w-[240px] object-contain" />
           ) : (
-            <span className="font-display text-3xl font-bold tracking-tight">{brandName}</span>
+            branding ? <span className="font-display text-3xl font-bold tracking-tight">{brandName}</span> : <ImmoliaLogo variant="stacked" tone="dark" className="h-28 w-auto" />
           )}
         </div>
         {!branding && <p className="-mt-5 mb-6 text-center text-sm text-white/80">{IMMOLIA.claim}</p>}

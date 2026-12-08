@@ -16,10 +16,10 @@ import { useConfirmedAgencyId } from "@/lib/tenant-session";
 export const PLATFORM_BRANDING = {
   productName: "Immolia",
   claim: "Intelligent Real Estate Management",
-  primaryColor: "#304C42",
-  secondaryColor: "#5E7A70",
-  accentColor: "#C1F5C6",
-  faviconUrl: "/favicon.png",
+  primaryColor: "#062E28",
+  secondaryColor: "#5A726C",
+  accentColor: "#7AF5AE",
+  faviconUrl: "/favicon.svg",
 } as const;
 
 export type TenantBrandingValue = {

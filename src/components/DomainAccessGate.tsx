@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { PlatformLogoFallback } from "@/components/brand/PlatformLogoFallback";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
@@ -66,6 +67,7 @@ export function NoAccessMessage({ title = "Kein Zugriff", text = "Dein Benutzerk
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-6">
       <div className="max-w-md rounded-2xl border bg-card p-8 text-center shadow-soft">
+        <PlatformLogoFallback className="mx-auto mb-4 h-7 w-auto" />
         <h1 className="text-lg font-semibold">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{text}</p>
         <Button
@@ -96,6 +98,7 @@ function NeutralError({ onRetry, onPick }: { onRetry: () => void; onPick?: () =>
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-6">
       <div className="max-w-md rounded-2xl border bg-card p-8 text-center shadow-soft">
+        <PlatformLogoFallback className="mx-auto mb-4 h-7 w-auto" />
         <h1 className="text-lg font-semibold">Unternehmen konnte nicht geöffnet werden.</h1>
         <p className="mt-2 text-sm text-muted-foreground">Aus Sicherheitsgründen werden keine Daten angezeigt. Bitte erneut versuchen.</p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">

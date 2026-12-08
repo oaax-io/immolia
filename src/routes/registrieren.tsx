@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ImmoliaLogo } from "@/components/brand/ImmoliaLogo";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -11,8 +12,8 @@ import { registerSchema, TERMS_URL, PRIVACY_URL } from "@/lib/self-signup";
 import { registerAccount } from "@/lib/self-signup.functions";
 import { SocialSignInButtons } from "@/components/auth/SocialSignInButtons";
 
-const PRIMARY = "#304C42";
-const ACCENT = "#C1F5C6";
+const PRIMARY = "#062E28";
+const ACCENT = "#7AF5AE";
 
 export const Route = createFileRoute("/registrieren")({
   head: () => ({
@@ -81,7 +82,7 @@ function RegisterPage() {
       <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 30%, rgba(0,0,0,0.45) 100%)" }} aria-hidden />
       <div className="relative z-10 w-full max-w-lg rounded-3xl border p-8 text-white shadow-2xl backdrop-blur-md"
         style={{ backgroundColor: `color-mix(in srgb, ${PRIMARY} 86%, transparent)`, borderColor: `color-mix(in srgb, ${PRIMARY} 45%, transparent)` }}>
-        <div className="mb-2 text-center font-display text-3xl font-bold tracking-tight">Immolia</div>
+        <div className="mb-4 flex justify-center"><ImmoliaLogo variant="stacked" tone="dark" className="h-24 w-auto" /></div>
         <p className="mb-6 text-center text-sm text-white/80">14 Tage kostenlos testen – ohne Kreditkarte</p>
 
         {done ? (
@@ -110,7 +111,7 @@ function RegisterPage() {
               <div>
                 <label className="flex cursor-pointer items-start gap-2 text-sm text-white/90">
                   <Checkbox checked={accept} onCheckedChange={(v) => setAccept(Boolean(v))} aria-label="AGB und Datenschutz akzeptieren"
-                    className="mt-0.5 border-white/60 data-[state=checked]:bg-[#C1F5C6] data-[state=checked]:text-[#304C42]" />
+                    className="mt-0.5 border-white/60 data-[state=checked]:bg-[#7AF5AE] data-[state=checked]:text-[#062E28]" />
                   <span>Ich akzeptiere die <a href={TERMS_URL} target="_blank" rel="noreferrer" className="underline">AGB</a> und die <a href={PRIVACY_URL} target="_blank" rel="noreferrer" className="underline">Datenschutzerklärung</a>.</span>
                 </label>
                 {errors.acceptTerms && <p className="mt-1 text-xs font-medium text-[#FFD7D7]">{errors.acceptTerms}</p>}

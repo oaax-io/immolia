@@ -23,9 +23,9 @@ export function contrastRatio(first: string, second: string): number {
 /** Weiss oder Deep Forest Green – je nachdem, was auf der Fläche besser lesbar ist. */
 export function readableTextColor(background: string): string {
   try {
-    return contrastRatio(background, "#FFFFFF") >= contrastRatio(background, "#304C42")
+    return contrastRatio(background, "#FFFFFF") >= contrastRatio(background, "#062E28")
       ? "#FFFFFF"
-      : "#304C42";
+      : "#062E28";
   } catch {
     return "#FFFFFF";
   }

@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { PlatformLogoFallback } from "@/components/brand/PlatformLogoFallback";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -42,7 +43,7 @@ const STATUS_TEXT: Record<string, string> = {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
-      <Card className="w-full max-w-md"><CardContent className="space-y-4 p-6">{children}</CardContent></Card>
+      <Card className="w-full max-w-md"><CardContent className="space-y-4 p-6"><PlatformLogoFallback className="h-7 w-auto" />{children}</CardContent></Card>
     </div>
   );
 }
