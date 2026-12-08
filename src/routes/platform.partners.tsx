@@ -11,7 +11,7 @@ export const Route = createFileRoute("/platform/partners")({
       { property: "og:description", content: "Zentraler Partnerkatalog für alle Unternehmen." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
+      
     ],
   }),
   component: () => (

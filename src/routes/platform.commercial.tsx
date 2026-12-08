@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
  * Keine Preise vorgegeben; kein Stripe.
  */
 export const Route = createFileRoute("/platform/commercial")({
-  head: () => ({ meta: [{ title: "Commercial – Immolia Platform Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Commercial – Immolia Platform Admin" }, ] }),
   component: CommercialPage,
 });
 

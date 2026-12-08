@@ -23,7 +23,7 @@ export const Route = createFileRoute("/invite/$token")({
     meta: [
       { title: "Einladung – Immolia" },
       { name: "description", content: "Einladung zu Immolia annehmen." },
-      { name: "robots", content: "noindex, nofollow" },
+      
       { property: "og:title", content: "Einladung – Immolia" },
       { property: "og:description", content: "Einladung zu Immolia annehmen." },
       { property: "og:type", content: "website" },

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/p/$token")({
   head: () => ({
     meta: [
       { title: "Immobilien-Exposé" },
-      { name: "robots", content: "noindex" },
+      
     ],
   }),
 });

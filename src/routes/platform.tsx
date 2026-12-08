@@ -21,7 +21,7 @@ export const Route = createFileRoute("/platform")({
       { name: "description", content: "Betreiberbereich der Immolia-Plattform." },
       { property: "og:title", content: "Immolia Platform Admin" },
       { property: "og:description", content: "Betreiberbereich der Immolia-Plattform." },
-      { name: "robots", content: "noindex" },
+      
     ],
   }),
   component: PlatformLayout,

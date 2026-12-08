@@ -50,6 +50,7 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#062E28" },
+      { name: "robots", content: "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai" },
       { title: "Immolia" },
       { name: "description", content: "Leads, Kunden, Immobilien, Finanzierung, Matching, Termine und Exposés in einem modernen, benutzerfreundlichen CRM." },
       { property: "og:title", content: "Immolia" },
