@@ -43,6 +43,13 @@
       "when": 1796753404779,
       "tag": "0005_billing_catalog_yearly_flag",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796753995802,
+      "tag": "0006_extra_user_seats",
+      "breakpoints": true
     }
   ]
 }

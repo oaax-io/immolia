@@ -14,6 +14,18 @@ function resolvePriceId(item: any): string {
   return item?.price?.lookup_key || item?.price?.metadata?.lovable_external_id || item?.price?.id;
 }
 
+const EXTRA_USER_KEYS = new Set(["immolia_extra_user_monthly", "immolia_extra_user_yearly"]);
+/** Plan-Item eines Abos (Zusatzbenutzer sind ein eigenes Item). */
+function planItem(subscription: any): any {
+  const items: any[] = subscription.items?.data ?? [];
+  return items.find((i) => !EXTRA_USER_KEYS.has(resolvePriceId(i))) ?? items[0];
+}
+/** Anzahl Zusatzbenutzer – nur aus Stripe. */
+function extraSeats(subscription: any): number {
+  const items: any[] = subscription.items?.data ?? [];
+  return items.filter((i) => EXTRA_USER_KEYS.has(resolvePriceId(i))).reduce((n, i) => n + Number(i.quantity ?? 0), 0);
+}
+
 /**
  * Serverseitige, vertrauenswürdige Firmen-Zuordnung eines Stripe-Events.
  * Metadaten-agencyId wird nur akzeptiert, wenn der zahlende Benutzer dort
@@ -42,7 +54,7 @@ async function handleSubscriptionCreated(subscription: any, env: StripeEnv) {
     return;
   }
   const agencyId = await resolveAgencyId(userId, subscription.metadata?.agencyId);
-  const item = subscription.items?.data?.[0];
+  const item = planItem(subscription);
   const priceId = resolvePriceId(item);
   const productId = item?.price?.product;
   const periodStart = item?.current_period_start ?? subscription.current_period_start;
@@ -82,7 +94,7 @@ async function handleSubscriptionCreated(subscription: any, env: StripeEnv) {
 
 
 async function handleSubscriptionUpdated(subscription: any, env: StripeEnv) {
-  const item = subscription.items?.data?.[0];
+  const item = planItem(subscription);
   const priceId = resolvePriceId(item);
   const productId = item?.price?.product;
   const periodStart = item?.current_period_start ?? subscription.current_period_start;
@@ -248,7 +260,7 @@ async function agencyForCustomer(customerId: string | undefined, env: StripeEnv)
 async function syncImmoliaSubscription(subscription: any, env: StripeEnv): Promise<boolean> {
   const agencyId = await agencyForCustomer(subscription.customer, env);
   if (!agencyId) return false;
-  const item = subscription.items?.data?.[0];
+  const item = planItem(subscription);
   const ps = item?.current_period_start ?? subscription.current_period_start;
   const pe = item?.current_period_end ?? subscription.current_period_end;
   const userId = subscription.metadata?.userId ?? null;
@@ -266,6 +278,11 @@ async function syncImmoliaSubscription(subscription: any, env: StripeEnv): Promi
     _environment: env,
   });
   if (error) throw error;
+  const { error: seatErr } = await (getSupabase() as any).rpc("stripe_set_extra_seats", {
+    _stripe_subscription_id: subscription.id,
+    _extra_seats: extraSeats(subscription),
+  });
+  if (seatErr) throw seatErr;
   return true;
 }
 

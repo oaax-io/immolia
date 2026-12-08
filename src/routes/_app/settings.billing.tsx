@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Loader2, AlertTriangle, Infinity as InfinityIcon } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { ArrowLeft, Loader2, AlertTriangle, Infinity as InfinityIcon, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +14,8 @@ import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { actionLabel, creditUxState, USAGE_LABELS } from "@/lib/credit-ux";
 import { clearIntent, parsePlanIntent, type BillingCycle } from "@/lib/plan-offer";
-import { createPlanCheckout, createCreditTopupCheckout, createAgencyPortal } from "@/utils/billing.functions";
+import { createPlanCheckout, createCreditTopupCheckout, createAgencyPortal, getExtraSeats, updateExtraSeats } from "@/utils/billing.functions";
+import { EXTRA_USER_PRICE, MAX_EXTRA_SEATS, minExtraSeats } from "@/lib/extra-seats";
 
 export const Route = createFileRoute("/_app/settings/billing")({
   validateSearch: (search: Record<string, unknown>): { checkout?: string; cycle?: string } => ({
@@ -238,6 +240,8 @@ function BillingPage() {
             ) : null}
           </Card>
 
+          {agencyId && <ExtraSeatsCard agencyId={agencyId} />}
+
           {balance !== null && creditUxState(balance) !== "healthy" && (
             <Card className={`flex flex-wrap items-center justify-between gap-3 p-4 ${balance <= 0 ? "border-destructive/40 bg-destructive/5" : "border-amber-500/40 bg-amber-500/5"}`}>
               <div className="flex items-center gap-2 text-sm"><AlertTriangle className="h-4 w-4 shrink-0" />{balance <= 0 ? "Kein Credit-Guthaben mehr. Inkludierte Leistungen funktionieren weiter; zusätzliche Nutzung braucht Credits." : `Dein Credit-Guthaben ist niedrig (${fmtNum(balance)} Credits).`}</div>
@@ -394,6 +398,7 @@ function BillingPage() {
                       <li>{lim("users")?.value ?? "–"} Benutzer inklusive</li>
                       <li>{lim("storage_gb")?.value ?? "–"} GB Speicher</li>
                       <li>{fmtNum(p.monthly_credits ?? 0)} Credits pro Monat</li>
+                      <li>Weitere Benutzer: {cycle === "yearly" ? "CHF 358.80/Jahr" : "CHF 29.90/Monat"}</li>
                     </ul>
                     {isStripe || !src || !hasPaidSub ? (
                       <Button className="w-full" disabled={(current && hasPaidSub) || hasPaidSub || isManual || !(cycle === "yearly" ? p.yearly_checkout_available : p.checkout_available)} onClick={() => setCheckout({ kind: "plan", key: p.key, cycle })}>
@@ -406,11 +411,81 @@ function BillingPage() {
                 );
               })}
             </div>
-            <p className="text-xs text-muted-foreground">Weitere Benutzer oder Speicher ohne Planwechsel: Zusatzverbrauch wird über Credits verrechnet. Enterprise: individuell auf Anfrage.</p>
+            <p className="text-xs text-muted-foreground">Zusatzbenutzer: CHF 29.90 pro Benutzer/Monat (im Checkout mitbuchbar). Zusätzlicher Speicher wird über Credits verrechnet. Enterprise: individuell auf Anfrage.</p>
           </section>
         </>
       )}
     </div>
+  );
+}
+
+function ExtraSeatsCard({ agencyId }: { agencyId: string }) {
+  const qc = useQueryClient();
+  const getSeats = useServerFn(getExtraSeats);
+  const setSeats = useServerFn(updateExtraSeats);
+  const q = useQuery({
+    queryKey: ["billing", agencyId, "extra-seats"],
+    queryFn: async () => {
+      const r = await getSeats({ data: { environment: getStripeEnvironment() } });
+      if ("error" in r) throw new Error(r.error);
+      return r;
+    },
+  });
+  const [qty, setQty] = useState<number | null>(null);
+  const m = useMutation({
+    mutationFn: async (quantity: number) => {
+      const r = await setSeats({ data: { quantity, environment: getStripeEnvironment() } });
+      if ("error" in r) throw new Error(r.error);
+      return r;
+    },
+    onSuccess: () => {
+      toast.success("Zusatzbenutzer angepasst");
+      setQty(null);
+      qc.invalidateQueries({ queryKey: ["billing", agencyId] });
+      qc.invalidateQueries({ queryKey: ["usage", agencyId] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const d = q.data;
+  const yearly = d?.cycle === "yearly";
+  const priceLabel = yearly ? "CHF 358.80 pro Benutzer/Jahr" : "CHF 29.90 pro Benutzer/Monat";
+  const current = d?.extraSeats ?? 0;
+  const value = qty ?? current;
+  const min = d ? minExtraSeats(d.activeUsers, d.planUsers ?? 0) : 0;
+  return (
+    <Card className="space-y-3 p-5" data-testid="extra-seats">
+      <div>
+        <h2 className="text-lg font-medium">Zusatzbenutzer</h2>
+        <p className="text-sm text-muted-foreground">{priceLabel} · {fmtChf(yearly ? EXTRA_USER_PRICE.yearly : EXTRA_USER_PRICE.monthly)} exkl. MWST</p>
+      </div>
+      {q.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : q.isError ? (
+        <p className="text-sm text-muted-foreground">Nur Inhaber und Administratoren können Zusatzbenutzer verwalten.</p>
+      ) : !d?.bookable ? (
+        <p className="text-sm text-muted-foreground">
+          {d?.reason === "manual" || d?.reason === "custom_plan"
+            ? "Zusatzbenutzer werden bei Ihrem Vertrag über Immolia gebucht."
+            : "Zusatzbenutzer nach Abo-Abschluss buchbar – oder direkt im Checkout beim Abo-Abschluss mitbuchen."}
+        </p>
+      ) : (
+        <>
+          <div className="text-sm text-muted-foreground">
+            {d.activeUsers} aktive Benutzer · {d.planUsers ?? 0} im Plan + {current} Zusatzbenutzer = {(d.planUsers ?? 0) + current} erlaubt
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-2">
+              <Button size="icon" variant="outline" aria-label="Weniger Zusatzbenutzer" disabled={value <= min || m.isPending} onClick={() => setQty(Math.max(min, value - 1))}><Minus className="h-4 w-4" /></Button>
+              <span className="w-8 text-center font-medium tabular-nums" aria-live="polite">{value}</span>
+              <Button size="icon" variant="outline" aria-label="Mehr Zusatzbenutzer" disabled={value >= MAX_EXTRA_SEATS || m.isPending} onClick={() => setQty(Math.min(MAX_EXTRA_SEATS, value + 1))}><Plus className="h-4 w-4" /></Button>
+            </div>
+            <Button disabled={value === current || m.isPending} onClick={() => m.mutate(value)}>
+              {m.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Ändern
+            </Button>
+          </div>
+          {min > 0 && <p className="text-xs text-muted-foreground">Reduzieren nur bis {min} möglich, solange {d.activeUsers} Benutzer aktiv sind. Zuerst Benutzer deaktivieren.</p>}
+          <p className="text-xs text-muted-foreground">Änderungen werden anteilig für die laufende Periode verrechnet.</p>
+        </>
+      )}
+    </Card>
   );
 }
 

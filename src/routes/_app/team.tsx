@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -91,8 +91,12 @@ function TeamPage() {
       setForm({ first_name: "", last_name: "", email: "", role: "agent" });
       qc.invalidateQueries({ queryKey: ["invitations", "tenant"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      if (e.message.includes("user_limit_reached")) setLimitReached(true);
+      else toast.error(e.message);
+    },
   });
+  const [limitReached, setLimitReached] = useState(false);
 
   const [editing, setEditing] = useState<any | null>(null);
   const [targetsFor, setTargetsFor] = useState<any | null>(null);
@@ -111,10 +115,16 @@ function TeamPage() {
               <Button variant="outline" onClick={() => setPermsOpen(true)}>
                 <ShieldCheck className="mr-1 h-4 w-4" />Rollen & Module
               </Button>
-              <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setCreatedLink(null); }}>
+              <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setCreatedLink(null); setLimitReached(false); } }}>
                 <DialogTrigger asChild><Button><Plus className="mr-1 h-4 w-4" />Mitarbeiter einladen</Button></DialogTrigger>
               <DialogContent>
                 <DialogHeader><DialogTitle>Mitarbeiter einladen</DialogTitle></DialogHeader>
+                {limitReached && (
+                  <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
+                    Benutzerlimit erreicht – Zusatzbenutzer für CHF 29.90/Monat hinzufügen.{" "}
+                    <Link to="/settings/billing" className="font-medium underline">Zur Abrechnung</Link>
+                  </div>
+                )}
                 {createdLink ? (
                   <InviteLinkBox token={createdLink} />
                 ) : (

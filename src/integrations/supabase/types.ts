@@ -6439,6 +6439,7 @@ export type Database = {
           current_period_end: string | null
           current_period_start: string | null
           environment: string
+          extra_seats: number | null
           id: string
           invoice_date: string | null
           invoice_number: string | null
@@ -6473,6 +6474,7 @@ export type Database = {
           current_period_end?: string | null
           current_period_start?: string | null
           environment?: string
+          extra_seats?: number | null
           id?: string
           invoice_date?: string | null
           invoice_number?: string | null
@@ -6506,6 +6508,7 @@ export type Database = {
           current_period_end?: string | null
           current_period_start?: string | null
           environment?: string
+          extra_seats?: number | null
           id?: string
           invoice_date?: string | null
           invoice_number?: string | null
@@ -7156,6 +7159,7 @@ export type Database = {
         Args: { _agency_id: string; _key: string }
         Returns: Json
       }
+      agency_extra_seats: { Args: { _agency_id: string }; Returns: number }
       agency_has_entitlement: {
         Args: { _agency_id: string; _key: string }
         Returns: boolean
@@ -8217,6 +8221,10 @@ export type Database = {
       stripe_grant_credit_purchase: {
         Args: { _agency_id: string; _package_key: string; _session_id: string }
         Returns: string
+      }
+      stripe_set_extra_seats: {
+        Args: { _extra_seats: number; _stripe_subscription_id: string }
+        Returns: undefined
       }
       stripe_sync_subscription: {
         Args: {
