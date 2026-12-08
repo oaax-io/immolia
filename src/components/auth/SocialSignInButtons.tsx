@@ -39,6 +39,9 @@ export function SocialSignInButtons({ verb }: { verb: "anmelden" | "registrieren
   const cls = "flex h-11 w-full items-center justify-center gap-3 rounded-md border border-[#dadce0] bg-white px-4 text-sm font-medium text-[#1f1f1f] hover:bg-[#f8f9fa] disabled:opacity-60";
   return (
     <div className="space-y-2">
+      <div className="flex items-center gap-3 py-1 text-xs text-white/70">
+        <span className="h-px flex-1 bg-white/25" /> oder mit Google &amp; Microsoft <span className="h-px flex-1 bg-white/25" />
+      </div>
       {providers.includes("google") && (
         <button type="button" className={cls} disabled={!!busy} onClick={() => go("google")}>
           <GoogleIcon /> {busy === "google" ? "Weiterleitung …" : `Mit Google ${verb}`}
@@ -49,9 +52,6 @@ export function SocialSignInButtons({ verb }: { verb: "anmelden" | "registrieren
           <MicrosoftIcon /> {busy === "microsoft" ? "Weiterleitung …" : `Mit Microsoft ${verb}`}
         </button>
       )}
-      <div className="flex items-center gap-3 py-1 text-xs text-white/70">
-        <span className="h-px flex-1 bg-white/25" /> oder mit E-Mail <span className="h-px flex-1 bg-white/25" />
-      </div>
     </div>
   );
 }

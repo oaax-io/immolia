@@ -97,7 +97,6 @@ function RegisterPage() {
           </div>
         ) : (
           <>
-            <SocialSignInButtons verb="registrieren" />
             <form onSubmit={onSubmit} className="space-y-3" noValidate>
               {field("company", "Firmenname", { autoComplete: "organization", placeholder: "Muster Immobilien AG" })}
               <div className="grid gap-3 sm:grid-cols-2">
@@ -125,6 +124,7 @@ function RegisterPage() {
                 {busy ? "Konto wird erstellt …" : "Kostenlos testen"}
               </Button>
             </form>
+            <div className="mt-5"><SocialSignInButtons verb="registrieren" /></div>
             <p className="mt-5 text-center text-sm text-white/80">Bereits ein Konto? <Link to="/auth" search={{ mode: "signin" }} className="font-medium underline">Anmelden</Link></p>
           </>
         )}
