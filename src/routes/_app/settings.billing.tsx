@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, AlertTriangle, Infinity as InfinityIcon } from "lucide-react";
@@ -12,9 +12,14 @@ import { Progress } from "@/components/ui/progress";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { actionLabel, creditUxState, USAGE_LABELS } from "@/lib/credit-ux";
+import { clearIntent, parsePlanIntent, type BillingCycle } from "@/lib/plan-offer";
 import { createPlanCheckout, createCreditTopupCheckout, createAgencyPortal } from "@/utils/billing.functions";
 
 export const Route = createFileRoute("/_app/settings/billing")({
+  validateSearch: (search: Record<string, unknown>): { checkout?: string; cycle?: string } => ({
+    ...(typeof search["checkout"] === "string" ? { checkout: search["checkout"] } : {}),
+    ...(typeof search["cycle"] === "string" ? { cycle: search["cycle"] } : {}),
+  }),
   head: () => ({ meta: [{ title: "Abo & Credits – Einstellungen" }, { name: "description", content: "Abo, Nutzung, Credit-Guthaben und Credit-Historie Ihrer Firma." }] }),
   component: BillingPage,
 });
@@ -50,11 +55,14 @@ function historyLabel(e: any): { title: string; type: string } {
   }
 }
 
-type Checkout = { kind: "plan" | "credits"; key: string } | null;
+type Checkout = { kind: "plan" | "credits"; key: string; cycle?: BillingCycle } | null;
 
 function BillingPage() {
   const [checkout, setCheckout] = useState<Checkout>(null);
   const [portalBusy, setPortalBusy] = useState(false);
+  const search = Route.useSearch();
+  const urlIntent = parsePlanIntent(search.checkout, search.cycle);
+  const [cycle, setCycle] = useState<BillingCycle>(urlIntent?.cycle ?? "monthly");
   const returnUrl = typeof window !== "undefined" ? `${window.location.origin}/settings/billing?checkout=done` : "";
   const sb = supabase as any;
 
@@ -106,7 +114,7 @@ function BillingPage() {
     if (!checkout) throw new Error("Kein Checkout");
     const env = getStripeEnvironment();
     const res = checkout.kind === "plan"
-      ? await createPlanCheckout({ data: { planKey: checkout.key, returnUrl, environment: env } })
+      ? await createPlanCheckout({ data: { planKey: checkout.key, cycle: checkout.cycle ?? "monthly", returnUrl, environment: env } })
       : await createCreditTopupCheckout({ data: { packageKey: checkout.key, returnUrl, environment: env } });
     if ("error" in res) { toast.error(res.error); setCheckout(null); throw new Error(res.error); }
     return res.clientSecret;
@@ -120,6 +128,20 @@ function BillingPage() {
       window.open(res.url, "_blank");
     } catch (e: any) { toast.error(e.message); } finally { setPortalBusy(false); }
   };
+
+  // Kaufstrecke von der Website: Checkout für den gewählten Plan automatisch öffnen (einmal)
+  const autoOpened = useRef(false);
+  const loadedPlans = billingQ.data?.catalog?.plans as any[] | undefined;
+  const loadedState = billingQ.data?.state?.state as string | undefined;
+  useEffect(() => {
+    if (autoOpened.current || !urlIntent || !loadedPlans) return;
+    autoOpened.current = true;
+    clearIntent();
+    const p = loadedPlans.find((x: any) => x.key === urlIntent.plan);
+    const paid = loadedState === "active" || loadedState === "past_due" || loadedState === "canceled_until_period_end";
+    const ok = p && (urlIntent.cycle === "yearly" ? p.yearly_checkout_available : p.checkout_available);
+    if (ok && !paid) setCheckout({ kind: "plan", key: p.key, cycle: urlIntent.cycle });
+  }, [urlIntent, loadedPlans, loadedState]);
 
   const loading = agencyQ.isLoading || (!!agencyId && billingQ.isLoading);
   const s = billingQ.data?.state as any;
@@ -143,7 +165,10 @@ function BillingPage() {
 
   const price = isManual
     ? (s?.contract_price != null ? `${fmtChf(s.contract_price, s.contract_currency ?? "CHF")}${s?.billing_period === "yearly" ? " / Jahr" : s?.billing_period === "monthly" ? " / Monat" : ""}` : null)
-    : plan ? `${fmtChf(plan.price_monthly, plan.currency ?? "CHF")} / Monat` : null;
+    : plan ? (s?.billing_period === "yearly" && plan.price_yearly != null
+      ? `${fmtChf(plan.price_yearly, plan.currency ?? "CHF")} / Jahr`
+      : `${fmtChf(plan.price_monthly, plan.currency ?? "CHF")} / Monat`) : null;
+  const trialEndLabel = st === "trialing" && s?.trial_end && new Date(s.trial_end).getTime() > Date.now() ? fmtDate(s.trial_end) : null;
 
   if (!loading && !agencyId) {
     return <div className="p-6 text-sm text-muted-foreground">Bitte zuerst ein Unternehmen auswählen.</div>;
@@ -167,7 +192,7 @@ function BillingPage() {
       {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : checkout ? (
         <Card className="space-y-3 p-4">
           <Button variant="ghost" size="sm" onClick={() => setCheckout(null)}>Abbrechen</Button>
-          <EmbeddedCheckoutProvider key={checkout.kind + checkout.key} stripe={getStripe()} options={{ fetchClientSecret }}>
+          <EmbeddedCheckoutProvider key={checkout.kind + checkout.key + (checkout.cycle ?? "")} stripe={getStripe()} options={{ fetchClientSecret }}>
             <EmbeddedCheckout />
           </EmbeddedCheckoutProvider>
           <p className="text-xs text-muted-foreground">Credits und Abo werden erst nach bestätigter Zahlung gutgeschrieben – das kann einige Sekunden dauern.</p>
@@ -340,7 +365,17 @@ function BillingPage() {
 
           {/* 8. Plans */}
           <section className="space-y-3">
-            <h2 className="text-lg font-medium">Pläne</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-medium">Pläne</h2>
+              <div role="group" aria-label="Abrechnungsintervall" className="inline-flex rounded-md border p-1 text-sm">
+                {(["monthly", "yearly"] as const).map((c) => (
+                  <button key={c} type="button" aria-pressed={cycle === c} onClick={() => setCycle(c)}
+                    className={`rounded px-3 py-1 ${cycle === c ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+                    {c === "monthly" ? "Monatlich" : <>Jährlich <span className="text-xs opacity-80">(2 Monate gratis)</span></>}
+                  </button>
+                ))}
+              </div>
+            </div>
             <p className="text-sm text-muted-foreground">Alle Pläne enthalten alle Module sowie unbegrenzt Immobilien, Leads und Kunden. Unterschiede: enthaltene Benutzer, Speicher und Credits.</p>
             <div className="grid gap-4 md:grid-cols-3">
               {(catalog?.plans ?? []).filter((p: any) => !p.is_custom).map((p: any) => {
@@ -349,15 +384,20 @@ function BillingPage() {
                 return (
                   <Card key={p.key} className={`space-y-2 p-5 ${current ? "border-primary" : ""}`}>
                     <div className="flex items-center justify-between"><div className="font-medium">{p.name}</div>{current && <Badge>Aktueller Plan</Badge>}</div>
-                    <div className="text-2xl font-semibold">{fmtChf(p.price_monthly, p.currency ?? "CHF")}<span className="text-sm font-normal text-muted-foreground"> / Monat</span></div>
+                    {cycle === "yearly" && p.price_yearly != null ? (
+                      <div className="text-2xl font-semibold">{fmtChf(p.price_yearly, p.currency ?? "CHF")}<span className="text-sm font-normal text-muted-foreground"> / Jahr</span></div>
+                    ) : (
+                      <div className="text-2xl font-semibold">{fmtChf(p.price_monthly, p.currency ?? "CHF")}<span className="text-sm font-normal text-muted-foreground"> / Monat</span></div>
+                    )}
+                    <div className="text-xs text-muted-foreground">exkl. MWST</div>
                     <ul className="space-y-1 text-sm text-muted-foreground">
                       <li>{lim("users")?.value ?? "–"} Benutzer inklusive</li>
                       <li>{lim("storage_gb")?.value ?? "–"} GB Speicher</li>
                       <li>{fmtNum(p.monthly_credits ?? 0)} Credits pro Monat</li>
                     </ul>
                     {isStripe || !src || !hasPaidSub ? (
-                      <Button className="w-full" disabled={current || hasPaidSub || isManual || !p.checkout_available} onClick={() => setCheckout({ kind: "plan", key: p.key })}>
-                        {current ? "Aktueller Plan" : hasPaidSub ? "Wechsel über «Abo verwalten»" : "Abo abschliessen"}
+                      <Button className="w-full" disabled={(current && hasPaidSub) || hasPaidSub || isManual || !(cycle === "yearly" ? p.yearly_checkout_available : p.checkout_available)} onClick={() => setCheckout({ kind: "plan", key: p.key, cycle })}>
+                        {current && hasPaidSub ? "Aktueller Plan" : hasPaidSub ? "Wechsel über «Abo verwalten»" : trialEndLabel ? `Abo abschliessen – erste Abbuchung am ${trialEndLabel}` : "Abo abschliessen"}
                       </Button>
                     ) : (
                       <Button className="w-full" variant="outline" disabled>{current ? "Aktueller Plan" : "Planänderung über Immolia"}</Button>

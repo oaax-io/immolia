@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isBillingCycle, stripeTrialEndUnix, type BillingCycle } from "@/lib/plan-offer";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 
 type Result<T> = T | { error: string };
@@ -59,8 +60,9 @@ async function getOrCreateAgencyCustomer(
 
 export const createPlanCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { planKey: string; returnUrl: string; environment: StripeEnv }) => {
+  .validator((d: { planKey: string; cycle?: BillingCycle; returnUrl: string; environment: StripeEnv }) => {
     if (!KEY_RE.test(d.planKey)) throw new Error("Invalid plan");
+    if (d.cycle !== undefined && !isBillingCycle(d.cycle)) throw new Error("Invalid cycle");
     if (d.environment !== "sandbox" && d.environment !== "live") throw new Error("Invalid env");
     return d;
   })
@@ -72,10 +74,12 @@ export const createPlanCheckout = createServerFn({ method: "POST" })
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: plan } = await (supabaseAdmin as any)
         .from("plans")
-        .select("stripe_price_key, status, is_custom")
+        .select("stripe_price_key, stripe_price_key_yearly, status, is_custom")
         .eq("key", data.planKey)
         .maybeSingle();
-      if (!plan?.stripe_price_key || plan.status !== "active" || plan.is_custom) {
+      const cycle: BillingCycle = data.cycle ?? "monthly";
+      const lookupKey = cycle === "yearly" ? plan?.stripe_price_key_yearly : plan?.stripe_price_key;
+      if (!lookupKey || plan.status !== "active" || plan.is_custom) {
         return { error: "Dieser Plan kann nicht online abgeschlossen werden" };
       }
       // Keine doppelte Subscription
@@ -105,11 +109,20 @@ export const createPlanCheckout = createServerFn({ method: "POST" })
       }
 
       const stripe = createStripeClient(data.environment);
-      const prices = await stripe.prices.list({ lookup_keys: [plan.stripe_price_key] });
+      const prices = await stripe.prices.list({ lookup_keys: [lookupKey] });
       if (!prices.data.length) return { error: "Preis nicht gefunden" };
       const { data: u } = await supabase.auth.getUser();
       const customer = await getOrCreateAgencyCustomer(stripe, agencyId, data.environment, u?.user?.email);
-      const meta = { agencyId, userId: context.userId, kind: "subscription" };
+      const meta = { agencyId, userId: context.userId, kind: "subscription", cycle };
+      // Laufende interne Testphase erhalten: erste Abbuchung erst nach deren Ende
+      const { data: trial } = await (supabaseAdmin as any)
+        .from("agency_trials")
+        .select("trial_end")
+        .eq("agency_id", agencyId)
+        .order("trial_end", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const trialEnd = stripeTrialEndUnix(trial?.trial_end);
       const session = await stripe.checkout.sessions.create({
         line_items: [{ price: prices.data[0].id, quantity: 1 }],
         mode: "subscription",
@@ -117,12 +130,35 @@ export const createPlanCheckout = createServerFn({ method: "POST" })
         return_url: data.returnUrl,
         customer,
         metadata: meta,
-        subscription_data: { metadata: meta },
+        payment_method_collection: "always",
+        subscription_data: { metadata: meta, ...(trialEnd && { trial_end: trialEnd }) },
       });
       return { clientSecret: session.client_secret ?? "" };
     } catch (e) {
       return { error: e instanceof Error && !(e as any).type ? e.message : getStripeErrorMessage(e) };
     }
+  });
+
+/** Öffentliche Planangaben für die Website-Kaufstrecke (keine Firmendaten). */
+export const getPublicPlanOffer = createServerFn({ method: "GET" })
+  .validator((d: { planKey: string }) => {
+    if (!KEY_RE.test(d.planKey)) throw new Error("Invalid plan");
+    return d;
+  })
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: p } = await (supabaseAdmin as any)
+      .from("plans")
+      .select("key, name, price_monthly, price_yearly, currency, trial_days, status, is_custom")
+      .eq("key", data.planKey)
+      .maybeSingle();
+    if (!p || p.status !== "active" || p.is_custom) return null;
+    return {
+      key: p.key as string, name: p.name as string,
+      priceMonthly: p.price_monthly != null ? Number(p.price_monthly) : null,
+      priceYearly: p.price_yearly != null ? Number(p.price_yearly) : null,
+      currency: (p.currency as string) ?? "CHF", trialDays: (p.trial_days as number) ?? 14,
+    };
   });
 
 export const createCreditTopupCheckout = createServerFn({ method: "POST" })

@@ -4977,6 +4977,7 @@ export type Database = {
           sort_order: number
           status: string
           stripe_price_key: string | null
+          stripe_price_key_yearly: string | null
           trial_days: number | null
           updated_at: string
         }
@@ -4996,6 +4997,7 @@ export type Database = {
           sort_order?: number
           status?: string
           stripe_price_key?: string | null
+          stripe_price_key_yearly?: string | null
           trial_days?: number | null
           updated_at?: string
         }
@@ -5014,6 +5016,7 @@ export type Database = {
           sort_order?: number
           status?: string
           stripe_price_key?: string | null
+          stripe_price_key_yearly?: string | null
           trial_days?: number | null
           updated_at?: string
         }

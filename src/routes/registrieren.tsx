@@ -13,11 +13,18 @@ import { registerSchema, TERMS_URL, PRIVACY_URL } from "@/lib/self-signup";
 import { registerAccount } from "@/lib/self-signup.functions";
 import { SocialSignInButtons } from "@/components/auth/SocialSignInButtons";
 import { LegalFooter } from "@/components/LegalFooter";
+import { useQuery } from "@tanstack/react-query";
+import { parsePlanIntent, readIntent, saveIntent, type PlanIntent } from "@/lib/plan-offer";
+import { getPublicPlanOffer } from "@/utils/billing.functions";
 
 const PRIMARY = "#062E28";
 const ACCENT = "#7AF5AE";
 
 export const Route = createFileRoute("/registrieren")({
+  validateSearch: (search: Record<string, unknown>): { plan?: string; cycle?: string } => ({
+    ...(typeof search["plan"] === "string" ? { plan: search["plan"] } : {}),
+    ...(typeof search["cycle"] === "string" ? { cycle: search["cycle"] } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Registrieren – Immolia" },
@@ -44,7 +51,28 @@ function RegisterPage() {
   const [done, setDone] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  useEffect(() => { if (!authLoading && user) navigate({ to: "/dashboard" }); }, [authLoading, user, navigate]);
+  const search = Route.useSearch();
+  const [intent, setIntent] = useState<PlanIntent | null>(null);
+  // Gewählten Plan aus der Website-Verlinkung merken (übersteht E-Mail-Bestätigung und Google/Microsoft)
+  useEffect(() => {
+    const fromUrl = parsePlanIntent(search.plan, search.cycle);
+    if (fromUrl) saveIntent(fromUrl);
+    setIntent(fromUrl ?? readIntent());
+  }, [search.plan, search.cycle]);
+  const fetchOffer = useServerFn(getPublicPlanOffer);
+  const offerQ = useQuery({
+    queryKey: ["public-plan-offer", intent?.plan],
+    enabled: !!intent,
+    queryFn: () => fetchOffer({ data: { planKey: intent!.plan } }),
+  });
+  const offer = offerQ.data;
+
+  useEffect(() => {
+    if (authLoading || !user) return;
+    const i = parsePlanIntent(search.plan, search.cycle) ?? readIntent();
+    if (i) navigate({ to: "/settings/billing", search: { checkout: i.plan, cycle: i.cycle } });
+    else navigate({ to: "/dashboard" });
+  }, [authLoading, user, navigate, search.plan, search.cycle]);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
@@ -91,6 +119,14 @@ function RegisterPage() {
         style={{ backgroundColor: `color-mix(in srgb, ${PRIMARY} 86%, transparent)`, borderColor: `color-mix(in srgb, ${PRIMARY} 45%, transparent)` }}>
         <div className="mb-4 flex justify-center">{tenantLogo ? <img src={tenantLogo} alt={brand.companyName} className="h-14 max-w-[240px] object-contain" /> : <ImmoliaLogo variant="stacked" tone="dark" className="h-24 w-auto" />}</div>
         <p className="mb-6 text-center text-sm text-white/80">14 Tage kostenlos testen – ohne Kreditkarte</p>
+        {intent && offer && (
+          <div className="mb-6 rounded-xl border px-4 py-3 text-center text-sm" style={{ borderColor: ACCENT, backgroundColor: "rgba(122,245,174,0.12)" }} data-testid="selected-plan">
+            Gewählt: <strong>{offer.name}</strong> · {intent.cycle === "yearly" ? "jährlich" : "monatlich"} ·{" "}
+            {intent.cycle === "yearly" && offer.priceYearly != null
+              ? `${offer.currency} ${offer.priceYearly.toLocaleString("de-CH")}/Jahr`
+              : `${offer.currency} ${(offer.priceMonthly ?? 0).toLocaleString("de-CH")}/Monat`} · {offer.trialDays} Tage gratis
+          </div>
+        )}
 
         {done ? (
           <div className="space-y-4 text-center" role="status">

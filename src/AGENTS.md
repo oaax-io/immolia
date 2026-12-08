@@ -51,7 +51,7 @@ Grundregel: Immolia ist das Produkt. ASIMO, OAASE usw. sind Tenants. Kein Code, 
 - Periodenwechsel/Plan-Credits/Planwechsel/Kündigung nur über commercial_advance_period, platform_assign_plan, commercial_set_cancel_at_period_end, platform_extend_trial (Begründung + Audit); Plan-Credits pro Periode idempotent 'plan:<sub>:<start>' mit Ablauf Periodenende; Planwechsel ändert nie Daten, Benutzer oder agency_modules; why: Commercial steuert Kontingente, nie CRM-Modulsperren.
 - Abo-Perioden-Key = Abo-ID + Periodenbeginn (ms); Zustand über commercial_subscription_state (trialing/active/past_due/canceled_until_period_end/unpaid/post_trial/no_active_subscription); why: neue Periode = neue Messperiode, Wiederholung bucht nie doppelt.
 ## Katalog (5.5)
-- Pläne solo/team/business (aktiv, CHF 29/69/149 in plans.price_monthly), enterprise Entwurf (is_custom); Benutzer/Speicher metered, Kerndaten ausdrücklich unbegrenzt; Overage-Kosten, Finanzierungskontingente, Paketpreise, Test-Credits bis zur Freigabe leer (Entscheidung liefert overage_cost_not_set); why: keine erfundenen Werte.
+- Pläne solo/team/business (aktiv; Preise, Credits und Grenzen nur aus plans/plan_limits, Website immolia.ch ist massgebend), enterprise Entwurf (is_custom); Benutzer/Speicher metered, Kerndaten ausdrücklich unbegrenzt; Overage-Kosten, Finanzierungskontingente, Paketpreise, Test-Credits bis zur Freigabe leer (Entscheidung liefert overage_cost_not_set); why: keine erfundenen Werte.
 ## Stripe Billing (5.6)
 - Stripe ist nur Zahlungsquelle: ein Stripe-Kunde pro Firma (stripe_customers, nur service_role), Firma immer serverseitig über current_agency_id + Inhaber/Admin; Abo/Credits nur per verifiziertem Webhook über stripe_sync_subscription / stripe_grant_credit_purchase (idempotent 'stripe:checkout:<session>', stripe_webhook_events); why: nie Browser-Vertrauen, nie Doppelbuchung.
 - past_due mit Frist platform_commercial_settings.past_due_grace_days (14), danach Zustand unpaid = Pay-as-you-use, nie Sperre/Löschung; why: Grace ohne Datenverlust.
@@ -143,3 +143,9 @@ Grundregel: Immolia ist das Produkt. ASIMO, OAASE usw. sind Tenants. Kein Code, 
 - Storage: privat ausser media (veröffentlichte Objektfotos) und brand-assets (Logos für öffentliche Anmelde-/Domainseiten); Tenant-Zugriff nur über storage_object_agency()/storage_object_tenants bzw. Pfad-Präfix current_agency_id(); why: keine Datei einer Firma für eine andere lesbar.
 - Plattformrolle liest tenant_domains/storage_object_tenants/fremde agency_memberships nicht direkt (RESTRICTIVE fg3_*), nur über platform_* RPCs; why: Plattform ≠ Tenantzugang.
 - trash_restore erzwingt payload.agency_id = trash_items.agency_id = current_agency_id(); why: SECURITY DEFINER darf nie in fremde Firma schreiben.
+
+## Preise & Website-Kauf
+- Je Plan zwei Stripe-Lookup-Keys: plans.stripe_price_key (monatlich) und plans.stripe_price_key_yearly; createPlanCheckout wählt per cycle, stripe_sync_subscription erkennt daran billing_period; why: keine Preis-IDs im Code.
+- Plan-Checkout während laufender agency_trials-Testphase setzt subscription_data.trial_end = Testende (Logik in src/lib/plan-offer.ts); why: keine verlorenen Gratistage.
+- Stripe-Jahresabos erhalten monatliche Credits über den täglichen commercial_advance_due_periods-Lauf (idempotent je Credit-Monat); why: Stripe meldet sich nur jährlich.
+- Website-Kaufstrecke /registrieren?plan=&cycle= merkt die Wahl in session-/localStorage (plan-offer.ts) bis /settings/billing?checkout=&cycle= den Checkout öffnet; why: übersteht E-Mail-Bestätigung und OAuth.

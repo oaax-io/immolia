@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth";
 import { readPendingInvite } from "@/lib/invitations";
 import { suggestSlug } from "@/lib/self-signup";
+import { readIntent } from "@/lib/plan-offer";
 import { checkSignupSlug, createOwnTenant } from "@/lib/self-signup.functions";
 
 const SLUG_TEXT: Record<string, string> = {
@@ -62,7 +63,8 @@ export function CompanyOnboarding() {
       const r = await create({ data: { company, slug, firstName, lastName } });
       if (!r.ok) { setError(ERR[r.reason] ?? ERR.failed); return; }
       await qc.cancelQueries(); qc.clear();
-      window.location.assign("/dashboard");
+      const intent = readIntent();
+      window.location.assign(intent ? `/settings/billing?checkout=${intent.plan}&cycle=${intent.cycle}` : "/dashboard");
     } catch { setError(ERR.failed); } finally { setBusy(false); }
   };
 
