@@ -25,7 +25,7 @@ export const registerSchema = z.object({
     .refine((e) => !isDisposableEmail(e), "Bitte eine geschäftliche E-Mail-Adresse verwenden"),
   password: z.string().min(10, "Mindestens 10 Zeichen").max(200),
   phone: z.string().trim().max(40).optional().or(z.literal("")),
-  acceptTerms: z.literal(true, { message: "Bitte AGB und Datenschutz akzeptieren" }),
+  acceptTerms: z.boolean().refine((v) => v === true, "Bitte AGB und Datenschutz akzeptieren"),
   website: z.string().max(200).optional(), // Honeypot – muss leer bleiben
   redirectOrigin: z.string().url().max(200),
 });
