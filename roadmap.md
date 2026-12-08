@@ -1,5 +1,12 @@
 # Immolia Roadmap (intern)
 
+## Rechtliche Links und Veröffentlichung
+- [x] Neutrale Footer auf Anmeldung, Registrierung und Einladung ergänzen.
+- [x] Impressum und Datenschutz im Benutzermenü verlinken; gemeinsame Link-Konstanten verwenden.
+- [x] Darstellung am Desktop/Handy, angemeldetes Menü und bestehende Regeltests prüfen.
+- [ ] Kundenportal-Footer: keine Portal-Anmeldung oder Portal-Layout im Projekt vorhanden; betroffene Seite muss benannt werden.
+- [ ] Footer-Version veröffentlichen: Entscheidung zum bestehenden kritischen Sicherheitshinweis zu Profil-Leserechten ausstehend; vorherige Formular-Reihenfolge bereits veröffentlicht.
+
 ## Aktueller Auftrag
 - [x] Lead-Dialog schliesst nach erfolgreichem Speichern; Pflichtfeldfehler erscheinen am Feld.
 - [x] Gleichen Fehler bei Kunde, Aufgabe und Termin geprüft; keine Änderung nötig.

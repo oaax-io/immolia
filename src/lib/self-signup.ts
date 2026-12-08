@@ -1,11 +1,11 @@
 /** Selbst-Registrierung: client-sichere Regeln (Validierung, Kürzel, Wegwerf-Domains, Anbieter-Schalter). */
 import { z } from "zod";
+export { PRIVACY_URL } from "@/lib/legal-links";
 
 /** Feature-Flags der Social-Logins (beide über Lovable Cloud verwaltet). */
 export const SOCIAL_PROVIDERS = { google: true, microsoft: true } as const;
 
 export const TERMS_URL = "https://immolia.ch/agb";
-export const PRIVACY_URL = "https://immolia.ch/datenschutz";
 
 const DISPOSABLE = new Set([
   "mailinator.com", "guerrillamail.com", "10minutemail.com", "tempmail.com", "temp-mail.org", "yopmail.com",

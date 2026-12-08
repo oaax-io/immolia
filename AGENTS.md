@@ -4,6 +4,8 @@ Grundregel: Immolia ist das Produkt. ASIMO, OAASE usw. sind Tenants. Kein Code, 
 
 Ausführliche, nach Phasen gegliederte Regeln: `src/AGENTS.md`. Dort nachlesen und neue Regeln ergänzen, bevor Datenbank- oder Modulcode geändert wird.
 
+- Legal URLs live in the browser-safe `src/lib/legal-links.ts`; public account pages share `LegalFooter`, and self-signup re-exports the privacy URL for compatibility; why: one source without changing authentication or tenant branding.
+
 Immer gültige Invarianten:
 - Migrationen: Ab 10.11.2026 ist `drizzle/migrations/` (angewendet über das Lovable-Migrationstool) massgeblich; `supabase/migrations/` ist eingefrorene Historie und wird nicht mehr ergänzt oder geändert; why: nur ein System schreibt Schemaänderungen, keine Doppelanwendung.
 - Plattform- und Tenantrolle sind strikt getrennt. Plattform-Admins lesen/schreiben Tenantdaten nur über `platform_*` SECURITY-DEFINER-RPCs mit genau einem Audit-Eintrag; nie direkte Tabellenschreibzugriffe aus dem Browser.

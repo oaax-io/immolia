@@ -38,6 +38,7 @@ import { useAutoPresence } from "@/hooks/useAutoPresence";
 import { useTranslation } from "react-i18next";
 import { useModuleAccess, moduleForPath } from "@/hooks/useModuleAccess";
 import { WorkspaceMenuItems } from "@/components/WorkspaceSwitcher";
+import { IMPRESSUM_URL, PRIVACY_URL } from "@/lib/legal-links";
 
 function MyPresenceDot() {
   const { data: presence } = useMyPresence();
@@ -325,6 +326,12 @@ export default function AppLayout({ children }: { children?: ReactNode }) {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}>
                     <Settings className="mr-2 h-4 w-4" />{t("common.settings")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href={IMPRESSUM_URL} target="_blank" rel="noopener noreferrer"><FileText className="mr-2 h-4 w-4" />Impressum</a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer"><Shield className="mr-2 h-4 w-4" />Datenschutz</a>
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={async () => { await signOut(); navigate({ to: "/" }); }}>
                     <LogOut className="mr-2 h-4 w-4" />{t("common.logout")}

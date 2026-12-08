@@ -16,6 +16,7 @@ import { readPendingInvite } from "@/lib/invitations";
 import { readableTextColor } from "@/lib/color-contrast";
 import { Link } from "@tanstack/react-router";
 import { SocialSignInButtons } from "@/components/auth/SocialSignInButtons";
+import { LegalFooter } from "@/components/LegalFooter";
 
 const IMMOLIA = {
   name: "Immolia",
@@ -147,7 +148,7 @@ function AuthPage() {
   const buttonStyle = { backgroundColor: brandAccent, color: readableTextColor(brandAccent) };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-black p-6 overflow-hidden">
+    <div className="relative flex min-h-screen flex-col items-center justify-center gap-6 bg-black p-6 overflow-hidden">
       {/* Hintergrund */}
       <div
         className="absolute inset-0 bg-cover bg-center"
@@ -284,11 +285,7 @@ function AuthPage() {
         )}
       </div>
 
-      {!branding && (
-        <p className="absolute z-10 bottom-6 left-0 right-0 text-center text-xs text-white/70">
-          Immolia — Powered by OAASE
-        </p>
-      )}
+      <LegalFooter className="relative z-10 w-full text-brand-deep-foreground/80" />
     </div>
   );
 }

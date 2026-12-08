@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { registerSchema, TERMS_URL, PRIVACY_URL } from "@/lib/self-signup";
 import { registerAccount } from "@/lib/self-signup.functions";
 import { SocialSignInButtons } from "@/components/auth/SocialSignInButtons";
+import { LegalFooter } from "@/components/LegalFooter";
 
 const PRIMARY = "#062E28";
 const ACCENT = "#7AF5AE";
@@ -23,6 +24,8 @@ export const Route = createFileRoute("/registrieren")({
       { name: "description", content: "Immolia 14 Tage kostenlos testen – ohne Kreditkarte." },
       { property: "og:title", content: "Registrieren – Immolia" },
       { property: "og:description", content: "Immolia 14 Tage kostenlos testen – ohne Kreditkarte." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: RegisterPage,
@@ -81,7 +84,7 @@ function RegisterPage() {
   );
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black p-6">
+    <div className="relative flex min-h-screen flex-col items-center justify-center gap-6 overflow-hidden bg-black p-6">
       <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${bgNewbuild})` }} aria-hidden />
       <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 30%, rgba(0,0,0,0.45) 100%)" }} aria-hidden />
       <div className="relative z-10 w-full max-w-lg rounded-3xl border p-8 text-white shadow-2xl backdrop-blur-md"
@@ -129,6 +132,7 @@ function RegisterPage() {
           </>
         )}
       </div>
+      <LegalFooter className="relative z-10 w-full text-brand-deep-foreground/80" />
     </div>
   );
 }
