@@ -1,3 +1,4 @@
+import { TrialBanner } from "@/components/TrialBanner";
 import { Link, useLocation, useNavigate, Outlet } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
@@ -326,6 +327,7 @@ export default function AppLayout({ children }: { children?: ReactNode }) {
             </div>
           </header>
 
+          <TrialBanner />
           <main className="flex-1 p-4 lg:p-8"><ModuleGate>{children ?? <Outlet />}</ModuleGate></main>
         </SidebarInset>
       </div>

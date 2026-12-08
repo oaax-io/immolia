@@ -13,6 +13,8 @@ import { resolvePublicDomainBranding, type PublicDomainBranding } from "@/lib/pu
 import { useDomainAccess, NoAccessMessage } from "@/components/DomainAccessGate";
 import { readPendingInvite } from "@/lib/invitations";
 import { readableTextColor } from "@/lib/color-contrast";
+import { Link } from "@tanstack/react-router";
+import { SocialSignInButtons } from "@/components/auth/SocialSignInButtons";
 
 const IMMOLIA = {
   name: "Immolia",
@@ -179,6 +181,8 @@ function AuthPage() {
         {authLoading || accessPending ? (
           <p className="text-center text-sm text-white/80">Einen Moment …</p>
         ) : (
+        <>
+        {!forgotMode && <div className="mb-4"><SocialSignInButtons verb="anmelden" /></div>}
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <div>
             <Label htmlFor="email" className="text-primary-foreground">E-Mail</Label>
@@ -270,6 +274,12 @@ function AuthPage() {
             </Button>
           )}
         </form>
+        {!branding && !forgotMode && (
+          <p className="mt-6 text-center text-sm text-white/85">
+            Noch kein Konto? <Link to="/registrieren" className="font-semibold underline">Jetzt 14 Tage kostenlos testen</Link>
+          </p>
+        )}
+        </>
         )}
       </div>
 

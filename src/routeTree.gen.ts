@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as OaaxRouteImport } from './routes/oaax'
 import { Route as PlatformRouteImport } from './routes/platform'
+import { Route as RegistrierenRouteImport } from './routes/registrieren'
 import { Route as SetPasswordRouteImport } from './routes/set-password'
 import { Route as AppAnalyticsRouteImport } from './routes/_app/analytics'
 import { Route as AppAppointmentsRouteImport } from './routes/_app/appointments'
@@ -110,6 +111,11 @@ const OaaxRoute = OaaxRouteImport.update({
 const PlatformRoute = PlatformRouteImport.update({
   id: '/platform',
   path: '/platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistrierenRoute = RegistrierenRouteImport.update({
+  id: '/registrieren',
+  path: '/registrieren',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SetPasswordRoute = SetPasswordRouteImport.update({
@@ -489,6 +495,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/oaax': typeof OaaxRoute
   '/platform': typeof PlatformRouteWithChildren
+  '/registrieren': typeof RegistrierenRoute
   '/set-password': typeof SetPasswordRoute
   '/analytics': typeof AppAnalyticsRoute
   '/appointments': typeof AppAppointmentsRoute
@@ -567,6 +574,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/oaax': typeof OaaxRoute
+  '/registrieren': typeof RegistrierenRoute
   '/set-password': typeof SetPasswordRoute
   '/analytics': typeof AppAnalyticsRoute
   '/appointments': typeof AppAppointmentsRoute
@@ -645,6 +653,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/oaax': typeof OaaxRoute
   '/platform': typeof PlatformRouteWithChildren
+  '/registrieren': typeof RegistrierenRoute
   '/set-password': typeof SetPasswordRoute
   '/_app/analytics': typeof AppAnalyticsRoute
   '/_app/appointments': typeof AppAppointmentsRoute
@@ -726,6 +735,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/oaax'
     | '/platform'
+    | '/registrieren'
     | '/set-password'
     | '/analytics'
     | '/appointments'
@@ -804,6 +814,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/oaax'
+    | '/registrieren'
     | '/set-password'
     | '/analytics'
     | '/appointments'
@@ -881,6 +892,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/oaax'
     | '/platform'
+    | '/registrieren'
     | '/set-password'
     | '/_app/analytics'
     | '/_app/appointments'
@@ -962,6 +974,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   OaaxRoute: typeof OaaxRoute
   PlatformRoute: typeof PlatformRouteWithChildren
+  RegistrierenRoute: typeof RegistrierenRoute
   SetPasswordRoute: typeof SetPasswordRoute
   BankPaketTokenRoute: typeof BankPaketTokenRoute
   FinanzierungTokenRoute: typeof FinanzierungTokenRoute
@@ -1012,6 +1025,13 @@ declare module '@tanstack/react-router' {
       path: '/platform'
       fullPath: '/platform'
       preLoaderRoute: typeof PlatformRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registrieren': {
+      id: '/registrieren'
+      path: '/registrieren'
+      fullPath: '/registrieren'
+      preLoaderRoute: typeof RegistrierenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/set-password': {
@@ -1722,6 +1742,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   OaaxRoute: OaaxRoute,
   PlatformRoute: PlatformRouteWithChildren,
+  RegistrierenRoute: RegistrierenRoute,
   SetPasswordRoute: SetPasswordRoute,
   BankPaketTokenRoute: BankPaketTokenRoute,
   FinanzierungTokenRoute: FinanzierungTokenRoute,

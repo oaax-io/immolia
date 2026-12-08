@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkspacePicker } from "@/components/WorkspaceSwitcher";
 import { useMyWorkspaces, switchWorkspace } from "@/lib/workspaces";
+import { CompanyOnboarding } from "@/components/auth/CompanyOnboarding";
 import { setConfirmedAgencyId, notifyTenant, useTenantSwitching, beginTenantSwitch } from "@/lib/tenant-session";
 
 export function useDomainAccess(enabled: boolean) {
@@ -166,7 +167,8 @@ export function DomainAccessGate({ children }: { children: ReactNode }) {
   if (ws.data === "select") return <WorkspacePicker />;
   if (ws.data === "unavailable")
     return <NoAccessMessage title="Unternehmen nicht verfügbar" text="Der Zugang zu diesem Unternehmen ist derzeit nicht verfügbar. Bitte wenden Sie sich an Ihre Administration." />;
-  if (ws.data === "none") return <NoAccessMessage />;
+  // Konto ohne Mitgliedschaft → Onboarding «Ihre Firma» (Selbst-Registrierung erzeugt eine neue eigene Firma).
+  if (ws.data === "none") return <CompanyOnboarding />;
   if (!q.data.allowed) {
     if (list.isLoading) return <NeutralScreen />;
     if ((list.data ?? []).length > 0)

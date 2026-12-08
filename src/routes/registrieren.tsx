@@ -1,0 +1,129 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import bgNewbuild from "@/assets/login-bg-newbuild.jpg";
+import { useAuth } from "@/lib/auth";
+import { registerSchema, TERMS_URL, PRIVACY_URL } from "@/lib/self-signup";
+import { registerAccount } from "@/lib/self-signup.functions";
+import { SocialSignInButtons } from "@/components/auth/SocialSignInButtons";
+
+const PRIMARY = "#304C42";
+const ACCENT = "#C1F5C6";
+
+export const Route = createFileRoute("/registrieren")({
+  head: () => ({
+    meta: [
+      { title: "Registrieren – Immolia" },
+      { name: "description", content: "Immolia 14 Tage kostenlos testen – ohne Kreditkarte." },
+      { property: "og:title", content: "Registrieren – Immolia" },
+      { property: "og:description", content: "Immolia 14 Tage kostenlos testen – ohne Kreditkarte." },
+    ],
+  }),
+  component: RegisterPage,
+});
+
+type FieldErrors = Partial<Record<string, string>>;
+
+function RegisterPage() {
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const submit = useServerFn(registerAccount);
+  const [form, setForm] = useState({ company: "", firstName: "", lastName: "", email: "", password: "", phone: "", website: "" });
+  const [accept, setAccept] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => { if (!authLoading && user) navigate({ to: "/dashboard" }); }, [authLoading, user, navigate]);
+
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    const parsed = registerSchema.safeParse({ ...form, acceptTerms: accept, redirectOrigin: window.location.origin });
+    if (!parsed.success) {
+      const fe: FieldErrors = {};
+      for (const i of parsed.error.issues) { const k = String(i.path[0]); if (!fe[k]) fe[k] = i.message; }
+      setErrors(fe);
+      return;
+    }
+    setErrors({});
+    setBusy(true);
+    try {
+      const r = await submit({ data: parsed.data });
+      if (r.ok) setDone(parsed.data.email);
+      else setFormError(r.reason === "rate_limited"
+        ? "Zu viele Versuche. Bitte warten Sie eine Stunde und versuchen Sie es erneut."
+        : "Die Registrierung ist fehlgeschlagen. Bitte versuchen Sie es erneut.");
+    } catch {
+      setFormError("Die Registrierung ist fehlgeschlagen. Bitte prüfen Sie Ihre Angaben.");
+    } finally { setBusy(false); }
+  };
+
+  const field = (k: keyof typeof form, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <div>
+      <Label htmlFor={`reg-${k}`} className="text-white">{label}</Label>
+      <Input id={`reg-${k}`} value={form[k]} onChange={set(k)} aria-invalid={!!errors[k]}
+        className="mt-1 border-white bg-white text-foreground placeholder:text-muted-foreground" {...props} />
+      {errors[k] && <p className="mt-1 text-xs font-medium text-[#FFD7D7]">{errors[k]}</p>}
+    </div>
+  );
+
+  return (
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black p-6">
+      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${bgNewbuild})` }} aria-hidden />
+      <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 30%, rgba(0,0,0,0.45) 100%)" }} aria-hidden />
+      <div className="relative z-10 w-full max-w-lg rounded-3xl border p-8 text-white shadow-2xl backdrop-blur-md"
+        style={{ backgroundColor: `color-mix(in srgb, ${PRIMARY} 86%, transparent)`, borderColor: `color-mix(in srgb, ${PRIMARY} 45%, transparent)` }}>
+        <div className="mb-2 text-center font-display text-3xl font-bold tracking-tight">Immolia</div>
+        <p className="mb-6 text-center text-sm text-white/80">14 Tage kostenlos testen – ohne Kreditkarte</p>
+
+        {done ? (
+          <div className="space-y-4 text-center" role="status">
+            <h1 className="font-display text-xl font-semibold">Bitte bestätigen Sie Ihre E-Mail-Adresse</h1>
+            <p className="text-sm text-white/85">Wir haben einen Bestätigungslink an <strong>{done}</strong> gesendet. Nach der Bestätigung richten Sie Ihre Firma ein und starten direkt im Dashboard.</p>
+            <Link to="/auth" search={{ mode: "signin" }} className="inline-block text-sm underline">Zur Anmeldung</Link>
+          </div>
+        ) : (
+          <>
+            <SocialSignInButtons verb="registrieren" />
+            <form onSubmit={onSubmit} className="space-y-3" noValidate>
+              {field("company", "Firmenname", { autoComplete: "organization", placeholder: "Muster Immobilien AG" })}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {field("firstName", "Vorname", { autoComplete: "given-name" })}
+                {field("lastName", "Nachname", { autoComplete: "family-name" })}
+              </div>
+              {field("email", "E-Mail", { type: "email", autoComplete: "email", placeholder: "name@firma.ch", autoCapitalize: "none" })}
+              {field("password", "Passwort", { type: "password", autoComplete: "new-password", placeholder: "Mindestens 10 Zeichen" })}
+              {field("phone", "Telefon (optional)", { type: "tel", autoComplete: "tel", placeholder: "+41 …" })}
+              {/* Honeypot: für Menschen unsichtbar */}
+              <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                <label htmlFor="reg-website">Website</label>
+                <input id="reg-website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} />
+              </div>
+              <div>
+                <label className="flex cursor-pointer items-start gap-2 text-sm text-white/90">
+                  <Checkbox checked={accept} onCheckedChange={(v) => setAccept(Boolean(v))} aria-label="AGB und Datenschutz akzeptieren"
+                    className="mt-0.5 border-white/60 data-[state=checked]:bg-[#C1F5C6] data-[state=checked]:text-[#304C42]" />
+                  <span>Ich akzeptiere die <a href={TERMS_URL} target="_blank" rel="noreferrer" className="underline">AGB</a> und die <a href={PRIVACY_URL} target="_blank" rel="noreferrer" className="underline">Datenschutzerklärung</a>.</span>
+                </label>
+                {errors.acceptTerms && <p className="mt-1 text-xs font-medium text-[#FFD7D7]">{errors.acceptTerms}</p>}
+              </div>
+              {formError && <p role="alert" className="rounded-md bg-white/10 p-2 text-sm text-[#FFD7D7]">{formError}</p>}
+              <Button type="submit" size="lg" disabled={busy} className="w-full shadow-lg hover:opacity-90" style={{ backgroundColor: ACCENT, color: PRIMARY }}>
+                {busy ? "Konto wird erstellt …" : "Kostenlos testen"}
+              </Button>
+            </form>
+            <p className="mt-5 text-center text-sm text-white/80">Bereits ein Konto? <Link to="/auth" search={{ mode: "signin" }} className="font-medium underline">Anmelden</Link></p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

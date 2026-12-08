@@ -6279,6 +6279,34 @@ export type Database = {
           },
         ]
       }
+      self_signup_attempts: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          ip_hash: string | null
+          kind: string
+          outcome: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          ip_hash?: string | null
+          kind: string
+          outcome: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          ip_hash?: string | null
+          kind?: string
+          outcome?: string
+        }
+        Relationships: []
+      }
       storage_object_tenants: {
         Row: {
           agency_id: string
@@ -7041,6 +7069,20 @@ export type Database = {
         Returns: Json
       }
       _credit_wallet: { Args: { _agency_id: string }; Returns: string }
+      _immolia_check_subdomain: { Args: { _slug: string }; Returns: string }
+      _immolia_create_tenant_core: {
+        Args: {
+          _actor: string
+          _audit_action: string
+          _modules: string[]
+          _name: string
+          _owner_email: string
+          _owner_first_name: string
+          _owner_last_name: string
+          _slug: string
+        }
+        Returns: Json
+      }
       _immolia_provision_defaults: {
         Args: { _agency_id: string }
         Returns: Json
@@ -8144,6 +8186,16 @@ export type Database = {
       self_disclosure_link_submit_full: {
         Args: { _coapplicants?: Json; _token: string }
         Returns: undefined
+      }
+      self_signup_create_tenant: {
+        Args: {
+          _company: string
+          _first_name: string
+          _last_name: string
+          _slug: string
+          _user_id: string
+        }
+        Returns: Json
       }
       send_self_disclosure_reminders: {
         Args: Record<PropertyKey, never>
