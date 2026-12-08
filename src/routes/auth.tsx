@@ -168,10 +168,10 @@ function AuthPage() {
           {brandLogo ? (
             <img src={brandLogo} alt={brandName} className="h-14 max-w-[240px] object-contain" />
           ) : (
-            branding ? <span className="font-display text-3xl font-bold tracking-tight">{brandName}</span> : <ImmoliaLogo variant="stacked" tone="dark" className="h-28 w-auto" />
+            <ImmoliaLogo variant="stacked" tone="dark" className="h-28 w-auto" />
           )}
         </div>
-        {!branding && <p className="-mt-5 mb-6 text-center text-sm text-white/80">{IMMOLIA.claim}</p>}
+        {!brandLogo && <p className="-mt-5 mb-6 text-center text-sm text-white/80">{IMMOLIA.claim}</p>}
         {(branding?.login_title || branding?.login_subtitle) && (
           <div className="-mt-4 mb-6 text-center">
             {branding?.login_title && <h1 className="font-display text-xl font-semibold">{branding.login_title}</h1>}
